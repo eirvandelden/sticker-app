@@ -267,6 +267,7 @@ Prerequisite: the separate change `fix-red-main-ci` (puma >= 8.1.2, net-ssh >= 7
 - The unused keys `admin.users.show.back` and `parent.child_profile.edit.back` are deleted with the hard-coded back links they labelled.
 - The branch adds `GLOSSARY.md` (commit `370a46c`), although the Domain terms section says the repository has none.
 - `app/views/layouts/login.html.erb` is already gone on `origin/main` (removed in #136), so the PR diff deletes nothing there, whatever the plan lines on the login layout say.
+- CI's steep job found five problems in `menu_map.rb` and `application_helper.rb`: an unannotated empty array and the undeclared `menu` helper method. The fix (`e33354c`) adds a `@type var` annotation, an `@rbs!` declaration of `menu` and the `Appkit::Menu` constant.
 - Italian labels for the `menu.*` keys are `Bambini`, `Impostazioni`, `Amministrazione`, `Panoramica`, `Impostazioni dei bambini` and `Profilo`.
 
 ## Risks
