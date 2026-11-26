@@ -78,16 +78,22 @@ module MenuMap
   # Voorkeuren, Profiel and, last, the Uitloggen submit page.
   # @rbs () -> Array[untyped]
   def account_pages
-    # @type var no_controllers: Array[String]
-    no_controllers = []
     [
       Appkit::Menu::Page.new(key: :preferences, label: t("appkit.navigation.preferences"),
         path: edit_preferences_path, controllers: [ "appkit/preferences" ]),
       Appkit::Menu::Page.new(key: :profile, label: t("menu.pages.profile"),
         path: user_profile_path(Current.user), controllers: [ "users/profiles" ]),
-      Appkit::Menu::Page.new(key: :sign_out, label: t("appkit.navigation.logout"), path: session_path,
-        controllers: no_controllers, verb: :delete)
+      sign_out_page
     ]
+  end
+
+  # The Uitloggen submit page: it belongs to no controller, and its tile sends a DELETE.
+  # @rbs () -> untyped
+  def sign_out_page
+    # @type var no_controllers: Array[String]
+    no_controllers = []
+    Appkit::Menu::Page.new(key: :sign_out, label: t("appkit.navigation.logout"), path: session_path,
+      controllers: no_controllers, verb: :delete)
   end
 
   CHILDREN_CONTROLLERS = %w[
