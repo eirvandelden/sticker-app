@@ -3,8 +3,13 @@
 # @rbs module-self: _RbsRailsPathHelpers
 module ApplicationHelper
   # @type const Appkit::QrCodeLink: untyped
+  # @type const Appkit::Menu: untyped
   # @type const Appkit::Menu::Link: untyped
   # @type const Current: untyped
+
+  # The request's menu: MenuMap defines it on the controller and exposes it with `helper_method`.
+  # @rbs!
+  #   def menu: () -> untyped
 
   # Returns the path of a QR code that signs the user in on another device.
   # QrCodeController expects an already-signed payload, not a raw URL.
