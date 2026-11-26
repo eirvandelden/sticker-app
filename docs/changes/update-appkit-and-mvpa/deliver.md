@@ -17,9 +17,9 @@ The app runs on appkit `42e22b3` and mvpa-css `6e4fc63`. Parents, admins and chi
 
 ## Review outcome
 
-Ten rounds. Rounds 8 to 10 closed every finding as fixed. No finding is open.
+Twelve rounds. Rounds 8 to 12 closed every finding as fixed. No finding is open.
 
 ## Limitations
 
 - `test/bin/rails_test.rb` fails locally and on `main`, because the local bundler prints StubSpecification lines.
-- Local system tests error at teardown (Selenium `* is not a valid URL`) and `steep check` is not installed locally. CI runs both. Sign-out with forgery protection, the delete dialog and the live card update rest on CI.
+- Local system tests error at teardown (Selenium `* is not a valid URL`) and `steep check` is not installed locally. CI's `system-test` job passed on `790d075`, which proves sign-out with forgery protection, the delete dialog and the live card update. CI's `steep` job failed on `790d075` with five typing problems; the fix is in `e33354c` and its CI result is not yet known.
