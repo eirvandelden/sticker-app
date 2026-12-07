@@ -97,3 +97,10 @@ Checks run (Ruby 4.0.10 from rv): `bin/rails test test/controllers test/helpers 
 Acceptance: code changed since round 11 only in 97752af, which moves the Uitloggen page into the private `MenuMap#sign_out_page`; `account_pages` is back under the 10-line target and the menu map builds the same pages, so the Bugs and Security passes of rounds 8 to 11 hold. Round 11's fixes hold: `evidence.md` and `deliver.md` record the CI system-test pass on `790d075` and say the steep result on `e33354c` is not yet known. Compliance: `test/views/appkit_shadows_test.rb` loses only the nav test, which plan step 10 retires with the shadow nav; the login-view guard stays and passes against appkit `42e22b3`. The steep fix is still unproven: CI runs steep only after a push, and `origin/update-appkit-and-mvpa` holds 790d075 ("Remove change artifacts"), which the local branch lacks (5 ahead, 1 behind), so a plain push is not a fast-forward.
 
 Nothing found.
+
+## Round 13 — 2026-12-07T15:36Z — 8815a08
+
+Checks run: `bin/rails test test/helpers test/views test/integration test/controllers` (263 runs, 0 failures) and `bin/rubocop app/helpers` are clean. `steep check` did not run: steep is not installed locally.
+Acceptance: code changed since round 12 only in `app/helpers/application_helper.rb` (ea5f44a, 8815a08). The `# @rbs!` block is gone, and `request_menu` is signed `# @rbs () -> untyped`, so the public-method signature rule holds. `# @type self: untyped` inside a method body is a valid Steep annotation, and the repo already uses the same form in `menu_map.rb:12`, `user_scoped.rb:7`, `version_headers.rb:8` and `user/role.rb`. With an untyped self, the implicit call `menu` needs no declaration, so the "no method `menu`" error cannot recur, and it still works against the private `menu` that the helper tests define. At runtime `request_menu` calls the controller's `helper_method :menu`; `record_back_link` and `origin_field` behave as before, and the views still call `menu` directly. Bugs, Security and Design found nothing; no glossary term is hit. The Steep result stays unproven until CI runs it on the pushed code.
+
+Nothing found.
