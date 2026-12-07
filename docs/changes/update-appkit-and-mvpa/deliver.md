@@ -17,7 +17,9 @@ The app runs on appkit `42e22b3` and mvpa-css `6e4fc63`. Parents, admins and chi
 
 ## Review outcome
 
-Twelve rounds. Rounds 8 to 12 closed every finding as fixed. No finding is open.
+Fourteen rounds. Rounds 8 to 12 closed every finding as fixed. Rounds 13 and 14 found nothing. No finding is open.
+
+After CI, Steep rejected the `@rbs!` block in `ApplicationHelper`, so a typed `request_menu` helper replaced it. `bundle-audit` failed on `websocket-driver 0.9.0`, so the lockfile moved to 0.9.2. Steep still runs only in CI.
 
 ## Limitations
 
