@@ -8,8 +8,12 @@ module ApplicationHelper
   # @type const Current: untyped
 
   # The request's menu: MenuMap defines it on the controller and exposes it with `helper_method`.
-  # @rbs!
-  #   def menu: () -> untyped
+  # @rbs () -> untyped
+  def request_menu
+    # @type var view: untyped
+    view = self
+    view.menu
+  end
 
   # Returns the path of a QR code that signs the user in on another device.
   # QrCodeController expects an already-signed payload, not a raw URL.
@@ -23,6 +27,7 @@ module ApplicationHelper
   # labelled with the current hub. Never nil, so a failed nested save still shows it.
   # @rbs (String fallback) -> untyped
   def record_back_link(fallback)
+    menu = request_menu
     menu.back(fallback) || Appkit::Menu::Link.new(label: menu.current_hub.label, path: fallback)
   end
 
@@ -32,7 +37,7 @@ module ApplicationHelper
   def origin_field
     return unless Current.user
 
-    key = menu.origin_key
+    key = request_menu.origin_key
     hidden_field_tag(:from, key, id: nil) if key
   end
 end
