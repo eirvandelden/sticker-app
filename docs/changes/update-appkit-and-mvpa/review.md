@@ -104,3 +104,10 @@ Checks run: `bin/rails test test/helpers test/views test/integration test/contro
 Acceptance: code changed since round 12 only in `app/helpers/application_helper.rb` (ea5f44a, 8815a08). The `# @rbs!` block is gone, and `request_menu` is signed `# @rbs () -> untyped`, so the public-method signature rule holds. `# @type self: untyped` inside a method body is a valid Steep annotation, and the repo already uses the same form in `menu_map.rb:12`, `user_scoped.rb:7`, `version_headers.rb:8` and `user/role.rb`. With an untyped self, the implicit call `menu` needs no declaration, so the "no method `menu`" error cannot recur, and it still works against the private `menu` that the helper tests define. At runtime `request_menu` calls the controller's `helper_method :menu`; `record_back_link` and `origin_field` behave as before, and the views still call `menu` directly. Bugs, Security and Design found nothing; no glossary term is hit. The Steep result stays unproven until CI runs it on the pushed code.
 
 Nothing found.
+
+## Round 14 — 2026-12-07T16:10Z — bc5a7d8
+
+Checks run: `bundle-audit check` reports no vulnerabilities.
+Acceptance: the only code change since round 13 is bc5a7d8, `Gemfile.lock` only, two lines. It moves `websocket-driver` from 0.9.0 to 0.9.2 in the GEM section and in CHECKSUMS; the dependencies (`base64`, `websocket-extensions >= 0.2.0`) are unchanged and no other gem moved. The new checksum `e209b7fc…f576` equals the SHA-256 of the ruby-platform `websocket-driver-0.9.2.gem` downloaded from rubygems.org. 0.9.2 is above the 0.9.1 fix for GHSA-7c6x-34q5-4g2j. Bugs, Security, Compliance and Design found nothing.
+
+Nothing found.
