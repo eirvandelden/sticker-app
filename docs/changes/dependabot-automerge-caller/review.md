@@ -1,3 +1,0 @@
-## Round 1 — 2026-12-07T15:20:05Z — 9fc8b22
-
-Nothing found. The caller passes only `merge_method: merge`, the one `workflow_call` input of the reusable workflow at `@7`, and the value is valid. Permissions match the workflow's needs. The reusable workflow skips forks, checks out no pull request code and enables auto-merge for patch and minor updates only. All Proof lines that can run before merge pass: `uses` prints the `@7` reference, yamllint shows only the accepted `document-start` warning, `allow_auto_merge` is `true`, and the protection lists the eight required checks. Those checks come from `ci.yml`, which runs on every pull request. The last Proof line needs a real Dependabot pull request after merge.
