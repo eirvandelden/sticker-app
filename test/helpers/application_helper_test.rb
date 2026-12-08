@@ -40,9 +40,10 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_nil origin_field
   end
 
-  private
-
+  # Public, like the controller's `helper_method :menu`.
   attr_reader :menu
+
+  private
 
   def menu_for(params)
     page = Appkit::Menu::Page.new(key: :all, label: "All", path: "/things", controllers: [ "things" ])

@@ -10,8 +10,9 @@ module ApplicationHelper
   # The request's menu: MenuMap defines it on the controller and exposes it with `helper_method`.
   # @rbs () -> untyped
   def request_menu
-    # @type self: untyped
-    menu
+    # @type var view: untyped
+    view = self
+    view.menu
   end
 
   # Returns the path of a QR code that signs the user in on another device.
