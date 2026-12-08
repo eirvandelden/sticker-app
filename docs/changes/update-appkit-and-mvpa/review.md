@@ -111,3 +111,10 @@ Checks run: `bundle-audit check` reports no vulnerabilities.
 Acceptance: the only code change since round 13 is bc5a7d8, `Gemfile.lock` only, two lines. It moves `websocket-driver` from 0.9.0 to 0.9.2 in the GEM section and in CHECKSUMS; the dependencies (`base64`, `websocket-extensions >= 0.2.0`) are unchanged and no other gem moved. The new checksum `e209b7fc…f576` equals the SHA-256 of the ruby-platform `websocket-driver-0.9.2.gem` downloaded from rubygems.org. 0.9.2 is above the 0.9.1 fix for GHSA-7c6x-34q5-4g2j. Bugs, Security, Compliance and Design found nothing.
 
 Nothing found.
+
+## Round 15 — 2026-12-08T10:45Z — 2a46c6d
+
+Checks run: `bin/rails test test/helpers test/views` (6 runs, 0 failures) and `bin/rubocop app/helpers test/helpers` are clean. `steep check` did not run: steep is not installed locally.
+Acceptance: the only code change since round 14 is 2a46c6d, in `app/helpers/application_helper.rb` and `test/helpers/application_helper_test.rb`. `# @type var view: untyped` followed by `view = self` is the annotation form the repo already uses (`connection.rb:10`, `penalties_controller.rb:12`); a call on an untyped local needs no method declaration, so `Type self does not have method menu` cannot recur. The `# @rbs () -> untyped` signature is unchanged. Runtime: `view.menu` is an explicit-receiver call, so it reaches only a public `menu`; on a controller-rendered view `helper_method :menu` defines it publicly, so production behaviour is unchanged. The test now exposes `attr_reader :menu` publicly above `private`, which that explicit call needs; the helper tests pass and the reader is not a test method. Bugs, Security, Compliance and Design found nothing; no glossary term is hit. The Steep result stays unproven until CI runs it.
+
+Nothing found.
