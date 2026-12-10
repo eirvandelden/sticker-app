@@ -5,7 +5,7 @@ on:
     branches: [main]
 jobs:
   ci:
-    uses: eirvandelden/appkit/.github/workflows/rails-ci.yml@main
+    uses: eirvandelden/appkit/.github/workflows/rails-ci.yml@7
     with:
       run_system_tests: true
 
