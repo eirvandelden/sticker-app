@@ -1,11 +1,26 @@
 <div id="<%= dom_id(child, :dashboard_progress) %>">
   <%= render "parent/children/sticker_progress", card: child.display_sticker_card %>
 
-  <% ready = child.rewardable_sticker_cards_count %>
-  <% if ready.positive? %>
-    <p id="<%= dom_id(child, :reward_badge) %>"><%= t("parent.dashboard.rewardable_cards", count: ready) %></p>
-    <%= button_to t("parent.actions.mark_rewarded"), parent_child_reward_path(child),
-                  method: :post,
-                  class: "button-success" %>
+  <% status_line = dashboard_status_line(child) %>
+  <% ready = child.rewardable_sticker_cards_count.positive? %>
+  <% owing = child.owing_allowances %>
+  <% if status_line %>
+    <p id="<%= dom_id(child, :reward_badge) %>"><%= status_line %></p>
+  <% end %>
+  <% if ready || owing.any? %>
+    <div>
+      <% if ready %>
+        <%= button_to t("parent.actions.mark_rewarded"), parent_child_reward_path(child),
+                      method: :post,
+                      class: "button-success" %>
+      <% end %>
+      <% owing.each do |allowance| %>
+        <%= button_to t("parent.actions.mark_allowance_given", amount: number_to_currency(allowance.period_amount)),
+                      parent_child_allowance_payments_path(child),
+                      params: { kind: allowance.kind },
+                      method: :post,
+                      class: "button-success" %>
+      <% end %>
+    </div>
   <% end %>
 </div>

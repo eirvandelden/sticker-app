@@ -11,7 +11,7 @@
         <% if owed_count > 0 %>
           <%= t("child.dashboard.allowances.owed", count: owed_count) %>
           <% if payments_path %>
-            <%= button_to t("parent.actions.mark_allowance_given"), payments_path,
+            <%= button_to t("parent.actions.mark_allowance_given", amount: number_to_currency(allowance.period_amount)), payments_path,
                           params: { kind: allowance.kind },
                           method: :post, class: "button-success" %>
           <% end %>
