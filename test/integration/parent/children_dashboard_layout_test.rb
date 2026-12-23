@@ -29,6 +29,69 @@ class Parent::ChildrenDashboardLayoutTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", parent_child_reward_path(child_without_ready_card), count: 0
   end
 
+  test "dashboard row shows the owed allowance and a give button with the amount" do
+    child = child_profiles(:one)
+    sign_in_as @parent
+
+    get parent_children_path
+
+    assert_select "##{dom_id(child, :reward_badge)}", text: "💰 €5.00 pocket money"
+    assert_select "##{dom_id(child, :dashboard_row)} form[action=?] button",
+                  parent_child_allowance_payments_path(child), text: "💰 €5.00"
+    assert_select "##{dom_id(child, :dashboard_row)} button[aria-label=?]", "Give €5.00 pocket money"
+  end
+
+  test "dashboard status line joins ready cards and owed allowance" do
+    child = child_profiles(:two)
+    owe_allowance child, :zakgeld, periods: 1
+    sign_in_as @parent
+
+    get parent_children_path
+
+    assert_select "##{dom_id(child, :reward_badge)}", text: "1 card ready to reward! · 💰 €5.00 pocket money"
+    assert_select "##{dom_id(child, :dashboard_row)} form[action=?]", parent_child_reward_path(child)
+    assert_select "##{dom_id(child, :dashboard_row)} form[action=?]", parent_child_allowance_payments_path(child)
+  end
+
+  test "giving from the dashboard pays one period and the line counts down" do
+    child = child_profiles(:one)
+    child.zakgeld.allowance_periods.create!(due_on: Date.today - 1)
+    sign_in_as @parent
+
+    get parent_children_path
+
+    assert_select "##{dom_id(child, :reward_badge)}", text: "💰 2× €5.00 pocket money"
+    assert_select "##{dom_id(child, :dashboard_row)} form[action=?] input[type=hidden][name=kind][value=zakgeld]",
+                  parent_child_allowance_payments_path(child)
+
+    post parent_child_allowance_payments_path(child), params: { kind: "zakgeld" }
+    follow_redirect!
+
+    assert_select "##{dom_id(child, :reward_badge)}", text: "💰 €5.00 pocket money"
+  end
+
+  test "dashboard row shows only owed kinds" do
+    child = child_profiles(:one)
+    sign_in_as @parent
+
+    get parent_children_path
+
+    assert_select "##{dom_id(child, :dashboard_row)} form[action=?]",
+                  parent_child_allowance_payments_path(child), count: 1
+    assert_select "##{dom_id(child, :reward_badge)}", text: /clothing/, count: 0
+  end
+
+  test "dashboard row without anything owed has no give button" do
+    child = child_profiles(:three)
+    sign_in_as @parent
+
+    get parent_children_path
+
+    assert_select "##{dom_id(child, :reward_badge)}", count: 0
+    assert_select "##{dom_id(child, :dashboard_row)} form[action=?]",
+                  parent_child_allowance_payments_path(child), count: 0
+  end
+
   test "child page shows goal form, allowance status and history link" do
     child = child_profiles(:one)
     sign_in_as @parent
@@ -48,5 +111,14 @@ class Parent::ChildrenDashboardLayoutTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "form[action=?]", parent_child_reward_path(child)
+  end
+
+  private
+
+  def owe_allowance(child, kind, periods:)
+    allowance = child.allowances.create!(kind: kind, amount_cents: 500, frequency: :weekly, due_day: 5,
+                                         next_due_on: Date.today + 7)
+    periods.times { |index| allowance.allowance_periods.create!(due_on: Date.today - index) }
+    allowance
   end
 end

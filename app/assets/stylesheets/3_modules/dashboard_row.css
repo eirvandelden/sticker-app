@@ -67,6 +67,47 @@ main article[data-controller="confetti"] > div > p {
   text-overflow: ellipsis;
 }
 
+/* Status line: ready cards and owed allowances. It wraps instead of cutting off.
+   With one button the line and the button share the second row, styled as before;
+   with two or more buttons the line and the button wrapper each take a full row
+   and get tighter, so three rows still fit. */
+main article[data-controller="confetti"] > div > p[id^="reward_badge_"] {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+main article[data-controller="confetti"] > div:has(> div > form + form) > p[id^="reward_badge_"] {
+  line-height: 1.125rem;
+}
+
+main article[data-controller="confetti"] > div > div {
+  display: contents;
+}
+
+main article[data-controller="confetti"] > div:has(> div > form + form) > p[id^="reward_badge_"],
+main article[data-controller="confetti"] > div:has(> div > form + form) > div {
+  grid-column: 1 / -1;
+}
+
+main article[data-controller="confetti"] > div:has(> div > form + form) > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+main article[data-controller="confetti"] > div:has(> div > form + form) > div > form {
+  flex: 1 1 auto;
+}
+
+main article[data-controller="confetti"] > div:has(> div > form + form) > div button {
+  inline-size: 100%;
+  padding-inline: 0.5rem;
+  padding-block: 0.125rem;
+  font-size: var(--text-small);
+  line-height: 1.25rem;
+}
+
 main article[data-controller="confetti"] > footer {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

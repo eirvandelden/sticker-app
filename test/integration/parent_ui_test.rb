@@ -25,6 +25,7 @@ class ParentUiTest < ActionDispatch::IntegrationTest
   end
 
   test "parent dashboard tells the parent how many of a child's cards are ready to reward" do
+    allowance_periods(:owed_period_one).update!(given: true)
     sign_in_as @parent
     get parent_children_path
 

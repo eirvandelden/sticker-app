@@ -1,0 +1,10 @@
+<%# locals: (allowance:, payments_path:) %>
+<% amount = number_to_currency(allowance.period_amount) %>
+<%# i18n-tasks-use t("child.dashboard.allowances.zakgeld") %>
+<%# i18n-tasks-use t("child.dashboard.allowances.kleedgeld") %>
+<% kind = t("child.dashboard.allowances.#{allowance.kind}").downcase %>
+<%= button_to t("parent.actions.mark_allowance_given", amount: amount), payments_path,
+              params: { kind: allowance.kind },
+              method: :post,
+              class: "button-success",
+              aria: { label: t("parent.actions.mark_allowance_given_label", amount: amount, kind: kind) } %>

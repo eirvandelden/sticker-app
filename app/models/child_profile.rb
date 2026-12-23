@@ -49,6 +49,12 @@ class ChildProfile < ApplicationRecord
     allowances.detect { |allowance| allowance.kind == "kleedgeld" }
   end
 
+  # Returns the allowances with an owed period, pocket money first.
+  # @rbs () -> Array[Allowance]
+  def owing_allowances
+    [ zakgeld, kleedgeld ].compact.select(&:owed?)
+  end
+
   # Replaces the child's card and the parent's card and progress views over Action Cable.
   # @rbs () -> void
   def broadcast_card_refresh
