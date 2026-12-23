@@ -1,8 +1,9 @@
 <div id="<%= dom_id(child, :dashboard_progress) %>">
   <%= render "parent/children/sticker_progress", card: child.display_sticker_card %>
 
-  <% status_line = dashboard_status_line(child) %>
-  <% ready = child.rewardable_sticker_cards_count.positive? %>
+  <% ready_cards = child.rewardable_sticker_cards_count %>
+  <% status_line = dashboard_status_line(child, ready_cards: ready_cards) %>
+  <% ready = ready_cards.positive? %>
   <% owing = child.owing_allowances %>
   <% if status_line %>
     <p id="<%= dom_id(child, :reward_badge) %>"><%= status_line %></p>
