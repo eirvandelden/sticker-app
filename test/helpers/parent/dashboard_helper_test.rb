@@ -24,7 +24,6 @@ class Parent::DashboardHelperTest < ActionView::TestCase
   end
 
   test "dashboard_status_line joins ready cards and two owed kinds with a dot" do
-    allowances(:kleedgeld_one).allowance_periods.create!(due_on: Date.today)
     child = child_profiles(:two)
     { zakgeld: 500, kleedgeld: 3000 }.each do |kind, cents|
       allowance = child.allowances.create!(kind: kind, amount_cents: cents, frequency: :weekly,
