@@ -257,8 +257,9 @@ Checked by: steep check
 - Two owed periods → "2×"; one press marks the oldest and returns to the dashboard showing one → `test/integration/parent/children_dashboard_layout_test.rb` `test_giving from the dashboard pays one period and the line counts down`
 - Zakgeld owed, kleedgeld not → only zakgeld part and button → `test/integration/parent/children_dashboard_layout_test.rb` `test_dashboard row shows only owed kinds`
 - Nothing owed, no card ready → no status line, no Give button → `test/integration/parent_ui_test.rb` `test_parent dashboard tells the parent how many of a child's cards are ready to reward` (premise fixed) and `test/integration/parent/children_dashboard_layout_test.rb` `test_dashboard row without anything owed has no give button`
+- A row with only a card ready keeps the button and line style it had before → `test/system/parent_dashboard_fit_test.rb` `test_a row with only a card ready keeps the button and line style it had before allowances`
 - Child's own page shows the Give button "💰 €5.00" with its aria-label and keeps the dl → `test/integration/allowance_summary_test.rb` `test_parent card lists allowances as dt and dd with mark given` (label assertion added)
-- Dutch formatting "€ 5,00" in the status line → `test/helpers/parent/dashboard_helper_test.rb` `test_formats the amount in Dutch`
+- Dutch formatting "€ 5,00" in the status line → `test/helpers/parent/dashboard_helper_test.rb` `test_dashboard_status_line formats the amount in Dutch`
 - Dutch Give buttons "💰 € 5,00" and "💰 € 30,00", all buttons of a row on one line, and a status line that is not cut off (`scrollWidth <= clientWidth`) → `test/system/parent_dashboard_fit_test.rb` `test_three children with a card ready and both allowances owed fit above the tab bar in Dutch`
 - Worst case fits → `test/system/parent_dashboard_fit_test.rb` `test_three children with a card ready and both allowances owed fit above the tab bar in Dutch`
 - Query count: the parent dashboard runs at most 2 allowance queries with owed periods present → `test/integration/parent/children_index_allowances_query_test.rb` `test_index does not issue a query per child for allowances`
@@ -271,7 +272,7 @@ Per changed file, the unit tests expected:
 
 - `app/models/allowance.rb`: `Allowance#owed? is true with an owed period`, `is false when every period is given`, `is false without periods`; `Allowance#period_amount returns euros from cents`.
 - `app/models/child_profile.rb`: `ChildProfile#owing_allowances returns the owed kinds`, `skips an allowance whose periods are all given`, `lists pocket money before clothing money`, `is empty without allowances`.
-- `app/helpers/parent/dashboard_helper.rb`: `dashboard_status_line returns nil with nothing ready or owed`, `returns the ready-cards part alone`, `returns one owed part alone`, `prefixes the count for several owed periods`, `joins ready cards and two owed kinds with " · "`, `formats the amount in Dutch`, `formats the amount in Italian` ("5,00 €").
+- `app/helpers/parent/dashboard_helper.rb`: `dashboard_status_line returns nil with nothing ready or owed`, `returns the ready-cards part alone`, `returns one owed part alone`, `prefixes the count for several owed periods`, `joins ready cards and two owed kinds with a dot`, `formats the amount in Dutch`, `formats the amount in Italian` ("5,00 €").
 
 Test setup: fixtures `child_profiles(:one)` (owes zakgeld via `owed_period_one`, kleedgeld up to date), `:two` (card ready), `:three`; extra allowances and periods created inline per test, as `allowance_payments_controller_test.rb` does. System tests use Chrome device emulation as `parent_dashboard_fit_test.rb` already does.
 
