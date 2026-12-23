@@ -15,11 +15,8 @@
                       class: "button-success" %>
       <% end %>
       <% owing.each do |allowance| %>
-        <%= button_to t("parent.actions.mark_allowance_given", amount: number_to_currency(allowance.period_amount)),
-                      parent_child_allowance_payments_path(child),
-                      params: { kind: allowance.kind },
-                      method: :post,
-                      class: "button-success" %>
+        <%= render "shared/allowance_give_button", allowance: allowance,
+                                                   payments_path: parent_child_allowance_payments_path(child) %>
       <% end %>
     </div>
   <% end %>

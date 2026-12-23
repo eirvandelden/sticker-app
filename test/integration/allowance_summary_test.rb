@@ -19,7 +19,7 @@ class AllowanceSummaryTest < ActionDispatch::IntegrationTest
     assert_allowance_detail "Clothing allowance", /Up to date/
     assert_select "dl > dt:first-of-type + dd form[action=?]", parent_child_allowance_payments_path(@child), count: 1
     assert_select "dl > dt:last-of-type + dd form", count: 0
-    assert_select "dl > dd form button", text: "💰 Give €5.00"
+    assert_select "dl > dd form button[aria-label=?]", "Give €5.00 pocket money", text: "💰 €5.00"
   end
 
   test "child dashboard lists allowances as dt and dd without mark given" do

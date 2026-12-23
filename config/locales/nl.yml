@@ -142,7 +142,8 @@ nl:
     actions:
       give_penalty: "❌ Geef Straf"
       give_sticker: "🎉 Geef Sticker"
-      mark_allowance_given: "💰 Geef %{amount}"
+      mark_allowance_given: "💰 %{amount}"
+      mark_allowance_given_label: Geef %{amount} %{kind}
       mark_rewarded: "🎁 Markeer Beloond"
       view_history: "📊 Geschiedenis"
     allowances:

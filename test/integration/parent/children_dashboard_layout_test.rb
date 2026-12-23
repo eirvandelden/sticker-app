@@ -37,7 +37,8 @@ class Parent::ChildrenDashboardLayoutTest < ActionDispatch::IntegrationTest
 
     assert_select "##{dom_id(child, :reward_badge)}", text: "💰 €5.00 pocket money"
     assert_select "##{dom_id(child, :dashboard_row)} form[action=?] button",
-                  parent_child_allowance_payments_path(child), text: "💰 Give €5.00"
+                  parent_child_allowance_payments_path(child), text: "💰 €5.00"
+    assert_select "##{dom_id(child, :dashboard_row)} button[aria-label=?]", "Give €5.00 pocket money"
   end
 
   test "dashboard status line joins ready cards and owed allowance" do
