@@ -142,7 +142,8 @@ en:
     actions:
       give_penalty: "❌ Give Penalty"
       give_sticker: "🎉 Give Sticker"
-      mark_allowance_given: "💰 Give %{amount}"
+      mark_allowance_given: "💰 %{amount}"
+      mark_allowance_given_label: Give %{amount} %{kind}
       mark_rewarded: "🎁 Mark Rewarded"
       view_history: "📊 History"
     allowances:

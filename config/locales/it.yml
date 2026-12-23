@@ -142,7 +142,8 @@ it:
     actions:
       give_penalty: "❌ Dai penalita"
       give_sticker: "🎉 Dai adesivo"
-      mark_allowance_given: "💰 Paga %{amount}"
+      mark_allowance_given: "💰 %{amount}"
+      mark_allowance_given_label: Paga %{amount} %{kind}
       mark_rewarded: "🎁 Segna premiato"
       view_history: "📊 Cronologia"
     allowances:

@@ -73,6 +73,7 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
     children.each { |child| assert_owed_row child }
     assert_rows_fit_above_tab_bar
     assert_status_lines_not_cut_off
+    assert_row_buttons_on_one_line
   end
 
   test "mark rewarded on the dashboard gives the card and removes the button" do
@@ -237,6 +238,16 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
     JS
 
     assert_equal 0, cut_off, "Expected no status line to be cut off"
+  end
+
+  def assert_row_buttons_on_one_line
+    lines = page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll('[id^="dashboard_progress_"] > div'), (wrapper) =>
+        new Set(Array.from(wrapper.querySelectorAll("button"), (button) => Math.round(button.getBoundingClientRect().top))).size)
+    JS
+
+    assert_not_empty lines
+    lines.each { |count| assert_equal 1, count, "Expected every button of a row on one line" }
   end
 
   def sign_in(user)
