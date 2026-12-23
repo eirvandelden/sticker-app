@@ -37,6 +37,18 @@ class Allowance < ApplicationRecord
     allowance_periods.to_a.reject(&:given?)
   end
 
+  # Tells whether at least one period is due but not yet given.
+  # @rbs () -> bool
+  def owed?
+    owed_periods.any?
+  end
+
+  # Returns one period's amount in euros, the sum one Give press records.
+  # @rbs () -> BigDecimal
+  def period_amount
+    BigDecimal(amount_cents) / 100
+  end
+
   # Creates a period when the allowance is due, then moves the next due date forward.
   # @rbs () -> void
   def grant_due_period!

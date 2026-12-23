@@ -226,4 +226,24 @@ class AllowanceTest < ActiveSupport::TestCase
 
     assert_equal Date.new(2026, 2, 15), result
   end
+
+  test "owed? is true with an owed period" do
+    assert_predicate allowances(:zakgeld_one), :owed?
+  end
+
+  test "owed? is false when every period is given" do
+    allowance = allowances(:zakgeld_one)
+    allowance.allowance_periods.update_all(given: true)
+
+    assert_not_predicate allowance.reload, :owed?
+  end
+
+  test "owed? is false without periods" do
+    assert_not_predicate allowances(:kleedgeld_one), :owed?
+  end
+
+  test "period_amount returns euros from cents" do
+    assert_equal BigDecimal("5"), allowances(:zakgeld_one).period_amount
+    assert_equal BigDecimal("30"), allowances(:kleedgeld_one).period_amount
+  end
 end

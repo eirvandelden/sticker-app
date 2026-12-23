@@ -154,6 +154,26 @@ role: :child)
     assert_not_includes streams.map { |stream| stream["target"] }, dom_id(profile, :dashboard_row)
   end
 
+  test "owing_allowances returns the owed kinds" do
+    assert_equal [ allowances(:zakgeld_one) ], child_profiles(:one).owing_allowances
+  end
+
+  test "owing_allowances skips an allowance whose periods are all given" do
+    allowance_periods(:owed_period_one).update!(given: true)
+
+    assert_empty child_profiles(:one).reload.owing_allowances
+  end
+
+  test "owing_allowances lists pocket money before clothing money" do
+    allowances(:kleedgeld_one).allowance_periods.create!(due_on: Date.today)
+
+    assert_equal %w[zakgeld kleedgeld], child_profiles(:one).reload.owing_allowances.map(&:kind)
+  end
+
+  test "owing_allowances is empty without allowances" do
+    assert_empty child_profiles(:three).owing_allowances
+  end
+
   private
 
   def dashboard_progress_stream(streams, profile)
