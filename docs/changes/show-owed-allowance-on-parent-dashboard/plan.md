@@ -177,8 +177,9 @@ Locale keys (en / nl / it), kept normalized:
 
 Views:
 
-- `_dashboard_progress`: keeps `child:` as its only local. After the progress `<p>`, renders `<p id="<dom_id(child, :reward_badge)>">` with `dashboard_status_line(child)` when it is present. Then, only when at least one button exists, one wrapper `<div>` that holds Mark Rewarded (when a card is ready) and one `button_to t("parent.actions.mark_allowance_given", amount: number_to_currency(allowance.period_amount))` per `child.owing_allowances`, POST `parent_child_allowance_payments_path(child)`, `params: { kind: allowance.kind }`, class `button-success`. Existing selectors stay valid: they are descendant selectors (`#…_dashboard_row form[action=?]`, the broadcast test's `at_css`).
-- `shared/_allowances`: keeps its `dl`; the button label gains `amount:`.
+- `_dashboard_progress`: keeps `child:` as its only local. After the progress `<p>`, renders `<p id="<dom_id(child, :reward_badge)>">` with `dashboard_status_line(child)` when it is present. Then, only when at least one button exists, one wrapper `<div>` that holds Mark Rewarded (when a card is ready) and one `render "shared/allowance_give_button"` per `child.owing_allowances`. Existing selectors stay valid: they are descendant selectors (`#…_dashboard_row form[action=?]`, the broadcast test's `at_css`).
+- `shared/_allowance_give_button` (new, locals `allowance:`, `payments_path:`): one `button_to t("parent.actions.mark_allowance_given", amount:)` to `payments_path`, `params: { kind: allowance.kind }`, class `button-success`, with the `aria-label` from `parent.actions.mark_allowance_given_label`. Both pages render it, so the label lives in one place.
+- `shared/_allowances`: keeps its `dl`; it renders `shared/_allowance_give_button` instead of its own `button_to`.
 - `dashboard_row.css`: the status line gets its own rule (`[id^="reward_badge_"]`; `dom_id(child, :reward_badge)` gives `reward_badge_child_profile_N`): it wraps instead of cutting off with an ellipsis. With one button, the grid places the status line in column 1 and the wrapper in column 2, so a row with only a card ready looks as it does today. With two or more buttons (`:has(> form + form)`), the status line and the wrapper each span both columns, and the wrapper lays its buttons out like the row's `> footer` grid (two equal columns), or with flex-wrap if three short buttons then share one row. The progress row's grid stays as it is. Tighten (CSS only) until the worst-case fit test passes.
 
 Checked by: steep check
@@ -222,7 +223,8 @@ Checked by: steep check
 - `app/models/child_profile.rb` — `owing_allowances`.
 - `app/helpers/parent/dashboard_helper.rb` (new) — `dashboard_status_line`.
 - `app/views/parent/children/_dashboard_progress.html.erb` — status line and Give buttons.
-- `app/views/shared/_allowances.html.erb` — Give label with amount.
+- `app/views/shared/_allowances.html.erb` — renders the shared Give button.
+- `app/views/shared/_allowance_give_button.html.erb` (new) — the Give button with its amount label and aria-label, shared by both pages.
 - `app/assets/stylesheets/3_modules/dashboard_row.css` — status line span and button grid.
 - `config/locales/en.yml`, `nl.yml`, `it.yml` — currency format, Give label, owed parts.
 - `config/i18n-tasks.yml` — only if `number.currency.*` is flagged unused.
