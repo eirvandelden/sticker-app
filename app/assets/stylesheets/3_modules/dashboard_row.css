@@ -68,13 +68,17 @@ main article[data-controller="confetti"] > div > p {
 }
 
 /* Status line: ready cards and owed allowances. It wraps instead of cutting off.
-   With one button the line and the button share the second row; with two or more
-   buttons the line and the button wrapper each take a full row. */
+   With one button the line and the button share the second row, styled as before;
+   with two or more buttons the line and the button wrapper each take a full row
+   and get tighter, so three rows still fit. */
 main article[data-controller="confetti"] > div > p[id^="reward_badge_"] {
   white-space: normal;
-  line-height: 1.125rem;
   overflow: visible;
   text-overflow: clip;
+}
+
+main article[data-controller="confetti"] > div:has(> div > form + form) > p[id^="reward_badge_"] {
+  line-height: 1.125rem;
 }
 
 main article[data-controller="confetti"] > div > div {
@@ -96,7 +100,7 @@ main article[data-controller="confetti"] > div:has(> div > form + form) > div > 
   flex: 1 1 auto;
 }
 
-main article[data-controller="confetti"] > div > div button {
+main article[data-controller="confetti"] > div:has(> div > form + form) > div button {
   inline-size: 100%;
   padding-inline: 0.5rem;
   padding-block: 0.125rem;

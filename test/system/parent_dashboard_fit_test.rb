@@ -50,6 +50,29 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
     assert_rows_fit_above_tab_bar
   end
 
+  test "a row with only a card ready keeps the button and line style it had before allowances" do
+    bob = child_profiles(:two)
+
+    sign_in users(:parent)
+    visit_on_iphone_12_mini parent_children_path
+
+    style = page.evaluate_script(<<~JS)
+      (() => {
+        const row = document.getElementById("#{dom_id(bob, :dashboard_row)}");
+        const css = (element, property) => getComputedStyle(element).getPropertyValue(property);
+        const reward = row.querySelector('form[action="#{parent_child_reward_path(bob)}"] button');
+        const footer = row.querySelector("footer button");
+        const progressText = row.querySelector("progress + p, p:not([id])");
+        const statusLine = document.getElementById("#{dom_id(bob, :reward_badge)}");
+        return ["font-size", "padding-top", "padding-left", "line-height"].map((property) =>
+          [property, css(reward, property), css(footer, property)]
+        ).concat([["status line-height", css(statusLine, "line-height"), css(progressText, "line-height")]]);
+      })()
+    JS
+
+    style.each { |property, actual, expected| assert_equal expected, actual, "Mark Rewarded row #{property}" }
+  end
+
   test "long names and Dutch labels still fit above the tab bar" do
     LONG_NAMES.each { |fixture, name| users(fixture).update!(name: name) }
     children.each { |child| make_card_ready child }
