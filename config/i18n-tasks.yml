@@ -152,6 +152,7 @@ search:
 ignore_unused:
   - errors.messages.invalid_content_type
   - errors.messages.file_size_too_large
+  - number.currency.format.*
 
 ## Exclude these keys from the `i18n-tasks eq-base' report:
 # ignore_eq_base:

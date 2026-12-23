@@ -130,11 +130,19 @@ nl:
       child_settings: Kind-instellingen
       overview: Overzicht
       profile: Profiel
+  number:
+    currency:
+      format:
+        delimiter: "."
+        format: "%u %n"
+        precision: 2
+        separator: ","
+        unit: "€"
   parent:
     actions:
       give_penalty: "❌ Geef Straf"
       give_sticker: "🎉 Geef Sticker"
-      mark_allowance_given: "💰 Gegeven"
+      mark_allowance_given: "💰 Geef %{amount}"
       mark_rewarded: "🎁 Markeer Beloond"
       view_history: "📊 Geschiedenis"
     allowances:
@@ -167,6 +175,13 @@ nl:
       update:
         success: Avatar succesvol bijgewerkt
     dashboard:
+      allowance_owed:
+        kleedgeld:
+          one: "💰 %{amount} kleedgeld"
+          other: "💰 %{count}× %{amount} kleedgeld"
+        zakgeld:
+          one: "💰 %{amount} zakgeld"
+          other: "💰 %{count}× %{amount} zakgeld"
       goal: 'Spaart voor: %{goal}'
       progress: 'Voortgang: %{current} / %{total} stickers'
       rewardable_cards:

@@ -61,6 +61,20 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
     assert_rows_fit_above_tab_bar
   end
 
+  test "three children with a card ready and both allowances owed fit above the tab bar in Dutch" do
+    children.each do |child|
+      make_card_ready child
+      owe_both_allowances child
+    end
+
+    sign_in dutch_parent
+    visit_on_iphone_12_mini parent_children_path
+
+    children.each { |child| assert_owed_row child }
+    assert_rows_fit_above_tab_bar
+    assert_status_lines_not_cut_off
+  end
+
   test "mark rewarded on the dashboard gives the card and removes the button" do
     charlie = child_profiles(:three)
     ready_card = make_card_ready charlie
@@ -194,6 +208,35 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
     card = profile.active_sticker_card
     (card.required_stickers - card.positive_count).times { card.stickers.create!(kind: :positive) }
     card
+  end
+
+  def owe_both_allowances(child)
+    { zakgeld: 500, kleedgeld: 3000 }.each do |kind, cents|
+      allowance = child.allowances.find_by(kind: kind) ||
+                  child.allowances.create!(kind: kind, amount_cents: cents, frequency: :weekly, due_day: 5,
+                                           next_due_on: Date.today + 7)
+      allowance.allowance_periods.create!(due_on: Date.today - 3) if allowance.owed_periods.empty?
+    end
+    child.reload
+  end
+
+  def assert_owed_row(child)
+    within_dashboard_row(child) do
+      assert_button I18n.t("parent.actions.mark_rewarded", locale: :nl)
+      child.allowances.each do |allowance|
+        amount = ActionController::Base.helpers.number_to_currency(allowance.period_amount, locale: :nl)
+
+        assert_button I18n.t("parent.actions.mark_allowance_given", amount: amount, locale: :nl)
+      end
+    end
+  end
+
+  def assert_status_lines_not_cut_off
+    cut_off = page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll('[id^="reward_badge_"]')).filter((line) => line.scrollWidth > line.clientWidth).length
+    JS
+
+    assert_equal 0, cut_off, "Expected no status line to be cut off"
   end
 
   def sign_in(user)
