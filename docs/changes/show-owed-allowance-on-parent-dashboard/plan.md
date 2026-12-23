@@ -49,12 +49,12 @@ When a child has an owed allowance period, that child's dashboard row says so in
 
 ## Acceptance criteria
 
-- Serena owes one zakgeld period of €5 and has no card ready: her dashboard row shows the status line "💰 €5.00 pocket money" and a button "💰 Give €5.00". In Dutch: "💰 € 5,00 zakgeld" and "💰 Geef € 5,00".
+- Serena owes one zakgeld period of €5 and has no card ready: her dashboard row shows the status line "💰 €5.00 pocket money" and a Give button labelled "💰 €5.00". In Dutch: "💰 € 5,00 zakgeld" and "💰 € 5,00".
 - Serena also has a card ready: the line reads "1 card ready to reward! · 💰 €5.00 pocket money", followed by the Mark Rewarded and Give buttons.
-- Serena owes two zakgeld periods: the line reads "💰 2× €5.00 pocket money"; one press of "💰 Give €5.00" marks the oldest period given and returns to the dashboard, which then reads "💰 €5.00 pocket money".
+- Serena owes two zakgeld periods: the line reads "💰 2× €5.00 pocket money"; one press of the Give button "💰 €5.00" marks the oldest period given and returns to the dashboard, which then reads "💰 €5.00 pocket money".
 - Serena owes zakgeld but not kleedgeld: only the zakgeld part and the zakgeld button show.
 - Serena owes nothing and has no card ready: her row shows no status line and no Give button, the same markup as today.
-- On Serena's own page, the owed zakgeld shows the button "💰 Give €5.00"; the `dl` with "1 payment still owed" stays.
+- On Serena's own page, the owed zakgeld shows the Give button "💰 €5.00"; the `dl` with "1 payment still owed" stays.
 - Three children, each with a card ready and both kinds owed, fit above the tab bar on an iPhone 12 mini with Dutch labels.
 
 ## Decisions
@@ -71,6 +71,8 @@ When a child has an owed allowance period, that child's dashboard row says so in
 - Several owed periods read as count times period amount ("2× €5.00") — the line and the button show the same figure.
 - The worst case (three rows, each with a card ready and both kinds owed) must fit too — no case may push a child off the first screen.
 - If the worst case does not fit, the implementer may change CSS only; label changes stop the delivery with a `Decision needed:` line and the measured overflow — the agreed labels stay as agreed.
+- Give buttons show the amount only ("💰 € 5,00"), on both pages, and a row's buttons share one line — with CSS alone the worst case still overflowed the tab bar by 94.5 px; Etienne chose shorter labels over a scroll. If it still overflows, the delivery stops again with the measured overflow.
+- Pre-existing failures on main (Chrome 159 system-test teardown "* is not a valid URL", bundler-audit rubyzip, 2 Steep errors in generated `sig/rbs_rails` files) are recorded as limits of this delivery and fixed on separate branches — keeps this change to one concern.
 
 ## Open questions
 
@@ -170,14 +172,14 @@ def dashboard_status_line(child)
 Locale keys (en / nl / it), kept normalized:
 
 - `number.currency.format`, the full set in every locale (with fallbacks on, a partial nl hash gives "$ 5,000"): en `unit: "€"`, `format: "%u%n"`, `separator: "."`, `delimiter: ","`, `precision: 2`; nl `unit: "€"`, `format: "%u %n"`, `separator: ","`, `delimiter: "."`, `precision: 2`; it `unit: "€"`, `format: "%n %u"`, `separator: ","`, `delimiter: "."`, `precision: 2`. Add `number.currency.format.*` to `ignore_unused` in `config/i18n-tasks.yml`: no code calls `t` on it, and `test/i18n_test.rb` runs `i18n-tasks health`.
-- `parent.actions.mark_allowance_given`: en "💰 Give %{amount}", nl "💰 Geef %{amount}", it "💰 Paga %{amount}".
+- `parent.actions.mark_allowance_given`: "💰 %{amount}" in en, nl and it (amount only, see Decisions). Each Give button also gets an `aria-label` from a new key `parent.actions.mark_allowance_given_label`: en "Give %{amount} %{kind}", nl "Geef %{amount} %{kind}", it "Paga %{amount} %{kind}", with `%{kind}` the lower-case kind name, so a screen reader still hears the action.
 - `parent.dashboard.allowance_owed.zakgeld` and `.kleedgeld`, each `one`/`other`: en "💰 %{amount} pocket money" / "💰 %{count}× %{amount} pocket money", "clothing allowance"; nl "zakgeld" / "kleedgeld"; it "paghetta" / "indennità abbigliamento".
 
 Views:
 
 - `_dashboard_progress`: keeps `child:` as its only local. After the progress `<p>`, renders `<p id="<dom_id(child, :reward_badge)>">` with `dashboard_status_line(child)` when it is present. Then, only when at least one button exists, one wrapper `<div>` that holds Mark Rewarded (when a card is ready) and one `button_to t("parent.actions.mark_allowance_given", amount: number_to_currency(allowance.period_amount))` per `child.owing_allowances`, POST `parent_child_allowance_payments_path(child)`, `params: { kind: allowance.kind }`, class `button-success`. Existing selectors stay valid: they are descendant selectors (`#…_dashboard_row form[action=?]`, the broadcast test's `at_css`).
 - `shared/_allowances`: keeps its `dl`; the button label gains `amount:`.
-- `dashboard_row.css`: the status line gets its own rule (`[id$="_reward_badge"]`): it wraps instead of cutting off with an ellipsis. With one button, the grid places the status line in column 1 and the wrapper in column 2, so a row with only a card ready looks as it does today. With two or more buttons (`:has(> form + form)`), the status line and the wrapper each span both columns, and the wrapper lays its buttons out like the row's `> footer` grid (two equal columns), or with flex-wrap if three short buttons then share one row. The progress row's grid stays as it is. Tighten (CSS only) until the worst-case fit test passes.
+- `dashboard_row.css`: the status line gets its own rule (`[id^="reward_badge_"]`; `dom_id(child, :reward_badge)` gives `reward_badge_child_profile_N`): it wraps instead of cutting off with an ellipsis. With one button, the grid places the status line in column 1 and the wrapper in column 2, so a row with only a card ready looks as it does today. With two or more buttons (`:has(> form + form)`), the status line and the wrapper each span both columns, and the wrapper lays its buttons out like the row's `> footer` grid (two equal columns), or with flex-wrap if three short buttons then share one row. The progress row's grid stays as it is. Tighten (CSS only) until the worst-case fit test passes.
 
 Checked by: steep check
 
@@ -206,6 +208,7 @@ Checked by: steep check
 
 - The status line element keeps the id `reward_badge`, so the existing reward system tests keep working; renaming it is not needed for this fix.
 - `Parent::DashboardHelper` holds only the string assembly (i18n and `number_to_currency`); the models hold no view formatting.
+- The amount-only Give label gets an `aria-label` that names the action and the kind, so the shorter visible label loses nothing for assistive technology.
 
 ## Integration points
 
@@ -247,14 +250,14 @@ Checked by: steep check
 
 ## Proof
 
-- Owed zakgeld, no card ready → line "💰 €5.00 pocket money" and a Give €5.00 button → `test/integration/parent/children_dashboard_layout_test.rb` `test_dashboard row shows the owed allowance and a give button with the amount`
+- Owed zakgeld, no card ready → line "💰 €5.00 pocket money" and a Give button "💰 €5.00" → `test/integration/parent/children_dashboard_layout_test.rb` `test_dashboard row shows the owed allowance and a give button with the amount`
 - Card ready and owed zakgeld → joined line → `test/integration/parent/children_dashboard_layout_test.rb` `test_dashboard status line joins ready cards and owed allowance`
 - Two owed periods → "2×"; one press marks the oldest and returns to the dashboard showing one → `test/integration/parent/children_dashboard_layout_test.rb` `test_giving from the dashboard pays one period and the line counts down`
 - Zakgeld owed, kleedgeld not → only zakgeld part and button → `test/integration/parent/children_dashboard_layout_test.rb` `test_dashboard row shows only owed kinds`
 - Nothing owed, no card ready → no status line, no Give button → `test/integration/parent_ui_test.rb` `test_parent dashboard tells the parent how many of a child's cards are ready to reward` (premise fixed) and `test/integration/parent/children_dashboard_layout_test.rb` `test_dashboard row without anything owed has no give button`
-- Child's own page shows "💰 Give €5.00" and keeps the dl → `test/integration/allowance_summary_test.rb` `test_parent card lists allowances as dt and dd with mark given` (label assertion added)
+- Child's own page shows the Give button "💰 €5.00" with its aria-label and keeps the dl → `test/integration/allowance_summary_test.rb` `test_parent card lists allowances as dt and dd with mark given` (label assertion added)
 - Dutch formatting "€ 5,00" in the status line → `test/helpers/parent/dashboard_helper_test.rb` `test_formats the amount in Dutch`
-- Dutch Give labels "💰 Geef € 5,00" and the kleedgeld button, and a status line that is not cut off (`scrollWidth <= clientWidth`) → `test/system/parent_dashboard_fit_test.rb` `test_three children with a card ready and both allowances owed fit above the tab bar in Dutch`
+- Dutch Give buttons "💰 € 5,00" and "💰 € 30,00", all buttons of a row on one line, and a status line that is not cut off (`scrollWidth <= clientWidth`) → `test/system/parent_dashboard_fit_test.rb` `test_three children with a card ready and both allowances owed fit above the tab bar in Dutch`
 - Worst case fits → `test/system/parent_dashboard_fit_test.rb` `test_three children with a card ready and both allowances owed fit above the tab bar in Dutch`
 - Query count: the parent dashboard runs at most 2 allowance queries with owed periods present → `test/integration/parent/children_index_allowances_query_test.rb` `test_index does not issue a query per child for allowances`
 - Query count: the child's own page stays at the baseline of 3 → `test/integration/allowance_summary_test.rb` `test_child show runs the same allowance queries as before`
