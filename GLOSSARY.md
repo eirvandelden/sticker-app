@@ -5,7 +5,11 @@
 - **Landing page** — the request that is a hub's own page, with a tile for each page of the hub.
 - **Menu map** — the ordered hubs and pages of one role, built once per request for the signed-in user.
 - **Origin** — the `from` query value (`<hub>` or `<hub>.<page>`) that lets a record find its way back.
+- **Owed period** — an `AllowancePeriod` that is due and not yet marked given (`given: false`). Avoid: unpaid period, debt.
+- **Owing allowance** — an `Allowance` with at least one owed period.
 - **Page** — one entry of a hub that opens with GET, or a submit page (`Appkit::Menu::Page`).
+- **Period amount** — one period's `amount_cents` in euros, the sum one press of Give records.
 - **Rail** — the `nav.rail` list of hubs; on a phone it is the tab bar.
+- **Status line** — the one line in a parent dashboard row that joins the ready-cards part and the owing-allowance parts with " · ".
 - **Submit page** — a page whose tile or hub-column item sends a non-GET request, such as Uitloggen (`verb: :delete`).
 - **Tile** — a landing-page link to one page of the hub.
