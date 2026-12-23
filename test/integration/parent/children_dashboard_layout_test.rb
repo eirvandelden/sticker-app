@@ -61,6 +61,8 @@ class Parent::ChildrenDashboardLayoutTest < ActionDispatch::IntegrationTest
     get parent_children_path
 
     assert_select "##{dom_id(child, :reward_badge)}", text: "💰 2× €5.00 pocket money"
+    assert_select "##{dom_id(child, :dashboard_row)} form[action=?] input[type=hidden][name=kind][value=zakgeld]",
+                  parent_child_allowance_payments_path(child)
 
     post parent_child_allowance_payments_path(child), params: { kind: "zakgeld" }
     follow_redirect!
