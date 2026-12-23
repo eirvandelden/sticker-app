@@ -165,8 +165,8 @@ def owing_allowances
 
 ```ruby
 # Joins the ready-cards part and one part per owing allowance with " · "; nil when there is neither.
-#: (ChildProfile child) -> String?
-def dashboard_status_line(child)
+#: (ChildProfile child, ready_cards: Integer) -> String?
+def dashboard_status_line(child, ready_cards:)
 ```
 
 Locale keys (en / nl / it), kept normalized:
@@ -186,7 +186,7 @@ Checked by: steep check
 
 ### Complexity
 
-- Parent dashboard: 0 extra queries; `owing_allowances` reads the preloaded `allowances: :allowance_periods`. The index query test stays at ≤2 allowance queries, now with owed periods in its setup.
+- Parent dashboard: 0 extra queries; `owing_allowances` reads the preloaded `allowances: :allowance_periods`. `_dashboard_progress` counts the ready cards once (`rewardable_sticker_cards_count` runs two sticker COUNT queries per card) and passes the count to `dashboard_status_line`, so the dashboard stays at main's 27 sticker queries for the fixtures. The index query test stays at ≤2 allowance queries, now with owed periods in its setup.
 - Child's own page and child dashboard: the label only adds `period_amount`, no query; baseline 3 holds.
 - Broadcast (`broadcast_card_refresh`, child not preloaded): it renders `child/dashboard/card`, then `_child_card`, then `_dashboard_progress`, all on the same instance. `_child_card` loads `allowances` and each `allowance_periods`; `_dashboard_progress` reuses them. This "0 extra" holds only while `_child_card` stays ahead of `_dashboard_progress` in that method. At most 1 + 2 queries per broadcast; a child has at most two allowances (unique index on `child_profile_id, kind`).
 - In memory: O(periods) per child.
@@ -263,6 +263,7 @@ Checked by: steep check
 - Dutch Give buttons "💰 € 5,00" and "💰 € 30,00", all buttons of a row on one line, and a status line that is not cut off (`scrollWidth <= clientWidth`) → `test/system/parent_dashboard_fit_test.rb` `test_three children with a card ready and both allowances owed fit above the tab bar in Dutch`
 - Worst case fits → `test/system/parent_dashboard_fit_test.rb` `test_three children with a card ready and both allowances owed fit above the tab bar in Dutch`
 - Query count: the parent dashboard runs at most 2 allowance queries with owed periods present → `test/integration/parent/children_index_allowances_query_test.rb` `test_index does not issue a query per child for allowances`
+- Query count: the parent dashboard runs no more sticker queries than main (27 for the fixtures) → `test/integration/parent/children_index_sticker_query_test.rb` `test_index counts each child's ready cards once`
 - Query count: the child's own page stays at the baseline of 3 → `test/integration/allowance_summary_test.rb` `test_child show runs the same allowance queries as before`
 - Invariant: `owing_allowances` excludes fully given allowances, enforced by `ChildProfile#owing_allowances` → `test/models/child_profile_test.rb` `test_owing_allowances skips an allowance whose periods are all given`
 - Invariant: pocket money first, enforced by `ChildProfile#owing_allowances` → `test/models/child_profile_test.rb` `test_owing_allowances lists pocket money before clothing money`
