@@ -126,7 +126,7 @@ classDiagram
   }
   class DashboardHelper {
     <<Parent::DashboardHelper>>
-    +dashboard_status_line(child) String?
+    +dashboard_status_line(child, ready_cards) String?
   }
   ChildProfile "1" --> "0..2" Allowance
   Allowance "1" --> "*" AllowancePeriod
@@ -177,7 +177,7 @@ Locale keys (en / nl / it), kept normalized:
 
 Views:
 
-- `_dashboard_progress`: keeps `child:` as its only local. After the progress `<p>`, renders `<p id="<dom_id(child, :reward_badge)>">` with `dashboard_status_line(child)` when it is present. Then, only when at least one button exists, one wrapper `<div>` that holds Mark Rewarded (when a card is ready) and one `render "shared/allowance_give_button"` per `child.owing_allowances`. Existing selectors stay valid: they are descendant selectors (`#…_dashboard_row form[action=?]`, the broadcast test's `at_css`).
+- `_dashboard_progress`: keeps `child:` as its only local. After the progress `<p>`, renders `<p id="<dom_id(child, :reward_badge)>">` with `dashboard_status_line(child, ready_cards:)` when it is present, where `ready_cards` is `child.rewardable_sticker_cards_count`, counted once per row and reused for the Mark Rewarded check. Then, only when at least one button exists, one wrapper `<div>` that holds Mark Rewarded (when a card is ready) and one `render "shared/allowance_give_button"` per `child.owing_allowances`. Existing selectors stay valid: they are descendant selectors (`#…_dashboard_row form[action=?]`, the broadcast test's `at_css`).
 - `shared/_allowance_give_button` (new, locals `allowance:`, `payments_path:`): one `button_to t("parent.actions.mark_allowance_given", amount:)` to `payments_path`, `params: { kind: allowance.kind }`, class `button-success`, with the `aria-label` from `parent.actions.mark_allowance_given_label`. Both pages render it, so the label lives in one place.
 - `shared/_allowances`: keeps its `dl`; it renders `shared/_allowance_give_button` instead of its own `button_to`.
 - `dashboard_row.css`: the status line gets its own rule (`[id^="reward_badge_"]`; `dom_id(child, :reward_badge)` gives `reward_badge_child_profile_N`): it wraps instead of cutting off with an ellipsis. With one button, the grid places the status line in column 1 and the wrapper in column 2, so a row with only a card ready looks as it does today. With two or more buttons (`:has(> form + form)`), the status line and the wrapper each span both columns, and the wrapper lays its buttons out like the row's `> footer` grid (two equal columns), or with flex-wrap if three short buttons then share one row. The progress row's grid stays as it is. Tighten (CSS only) until the worst-case fit test passes.
@@ -228,7 +228,7 @@ Checked by: steep check
 - `app/assets/stylesheets/3_modules/dashboard_row.css` — status line span and button grid.
 - `config/locales/en.yml`, `nl.yml`, `it.yml` — currency format, Give label, owed parts.
 - `config/i18n-tasks.yml` — only if `number.currency.*` is flagged unused.
-- Tests: `test/integration/parent/children_dashboard_layout_test.rb`, `test/integration/parent_ui_test.rb`, `test/integration/parent/children_index_allowances_query_test.rb`, `test/integration/allowance_summary_test.rb`, `test/controllers/parent/allowance_payments_controller_test.rb`, `test/models/allowance_test.rb`, `test/models/child_profile_test.rb`, `test/helpers/parent/dashboard_helper_test.rb` (new), `test/system/parent_dashboard_fit_test.rb`.
+- Tests: `test/integration/parent/children_dashboard_layout_test.rb`, `test/integration/parent_ui_test.rb`, `test/integration/parent/children_index_allowances_query_test.rb`, `test/integration/parent/children_index_sticker_query_test.rb` (new), `test/integration/allowance_summary_test.rb`, `test/controllers/parent/allowance_payments_controller_test.rb`, `test/models/allowance_test.rb`, `test/models/child_profile_test.rb`, `test/helpers/parent/dashboard_helper_test.rb` (new), `test/system/parent_dashboard_fit_test.rb`.
 
 ## Order of work
 
