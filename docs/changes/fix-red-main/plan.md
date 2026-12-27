@@ -341,6 +341,15 @@ Per changed file, the unit tests expected:
 
 Test setup: the `users(:parent)` fixture with password `password`, signed in through the login form (`visit new_session_path`, fill in "Email" and "Password", click "Sign in", `assert_current_path parent_children_path`), in a private helper of the test class. Local storage is seeded with `execute_script("localStorage.setItem('probe', '1')")`. The reset is `page.driver.reset!`. The check is `visit account_path`, `assert_current_path new_session_path`, and `assert_nil evaluate_script("localStorage.getItem('probe')")`, so local storage written by app or appkit JavaScript cannot fail the test. The dialog is opened with `execute_script("setTimeout(() => confirm('probe'), 0)")`, then `Selenium::WebDriver::Wait.new(ignore: Selenium::WebDriver::Error::NoSuchAlertError).until { page.driver.browser.switch_to.alert }`, so the dialog is open before the reset. Chrome must be 158 or later for step 1 to fail; local Chrome is 159 and CI runs 158.
 
+## Implementation notes
+
+Departures from the plan, found while building, 2026-12-27:
+
+- `test/system/page_structure_test.rb`: its `sign_in` helper returned before the session-transfer redirect landed, so the redirect sometimes overrode the next `visit` and the phone-table test failed in its body on Chrome 159 (hidden until now by the teardown error). The helper now also waits for `assert_no_current_path %r{/session/transfers/}`. One extra commit.
+- Bundler Audit listed more advisories than the plan: `kamal` 2.12.0 (fixed in 2.13.0) and `rdoc` 8.1.0 (fixed in 8.2.0), besides the ones fixed by the puma and bootsnap bumps. Both are same-major lockfile bumps; one extra commit. `kamal` 2.13.0 adds the transitive `net-scp` and `net-sftp`.
+- `--conservative` resolved puma 8.2.1, debug 1.13.3, thruster 0.1.30, bootsnap 1.27.1 and herb 0.12.0 (a 0.x minor, counted as non-major).
+- `bi` ran once after all bumps, not after each one; the lockfile commits are separate.
+
 ---
 Domain skills applied: ruby-style (method size, rescue naming, inline RBS), rails-testing, glossary, systematic-debugging, dependencies (bumps only, no add or remove).
 
