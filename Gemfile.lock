@@ -13,9 +13,9 @@ GIT
 
 GIT
   remote: https://github.com/eirvandelden/exception_notification-campfire-once.git
-  revision: 4d367fd568359a62e7bd12db44938c9cb105cab5
+  revision: 4ed1b580826524abfce6a0c1ab088b8ab20f1c12
   specs:
-    exception_notification-campfire-once (0.1.0.pre.git.4d367fd)
+    exception_notification-campfire-once (0.1.0.pre.git.4ed1b58)
       exception_notification (>= 5.0)
 
 GIT
@@ -602,7 +602,7 @@ CHECKSUMS
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
   et-orbi (1.4.2) sha256=bb555dae668419cb24caa2a293a170e58be6d4df1e017c51f5030bdc133cd20c
   exception_notification (5.0.1) sha256=a9698c8d4670ec50f1714fd14a61a9f83da082d3b5535fd830baf3dc75ba28f9
-  exception_notification-campfire-once (0.1.0.pre.git.4d367fd)
+  exception_notification-campfire-once (0.1.0.pre.git.4ed1b58)
   fugit (1.14.0) sha256=e311a9cc85a54bb67649df45060e721282a1e2c8ebad40e41874a3a7d576f37e
   globalid (1.4.0) sha256=037f12fbf1d9d7a014d501c2d5c77356fd4ddd96d7a7991d6700bba96706f427
   herb (0.12.0-aarch64-linux-gnu) sha256=098aa7d0ca1880a9333efde375ac885c448fb7f0776af239d9389bb6c24ec69f
