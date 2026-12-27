@@ -236,7 +236,7 @@ Checked by: steep check
 - `Gemfile`, `Gemfile.lock` — `selenium-webdriver` out, `cuprite` in (test group).
 - `test/application_system_test_case.rb` — `driven_by :cuprite`, and `emulate_phone`/`clear_phone_emulation` send the CDP command through Ferrum.
 - `test/system/preferences_test.rb`, `test/system/parent_dashboard_fit_test.rb` — the `execute_cdp` calls move to the Ferrum command call.
-- `test/system/session_reset_test.rb` — the dialog helper drops the Selenium alert wait; Cuprite leaves an unhandled dialog open.
+- `test/system/session_reset_test.rb` — the dialog helper uses `accept_confirm` instead of the Selenium alert wait. Cuprite (Ferrum) accepts a dialog nobody handles, so a dialog is never open at reset; the test now covers a dialog answered before the reset.
 - Tests: `test/integration/parent/children_dashboard_layout_test.rb`, `test/integration/parent_ui_test.rb`, `test/integration/parent/children_index_allowances_query_test.rb`, `test/integration/parent/children_index_sticker_query_test.rb` (new), `test/integration/allowance_summary_test.rb`, `test/controllers/parent/allowance_payments_controller_test.rb`, `test/models/allowance_test.rb`, `test/models/child_profile_test.rb`, `test/helpers/parent/dashboard_helper_test.rb` (new), `test/system/parent_dashboard_fit_test.rb`.
 
 ## Order of work
