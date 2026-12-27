@@ -27,7 +27,7 @@ class User < ApplicationRecord
   # Tells whether the avatar is attached and saved.
   # @rbs () -> bool
   def avatar_displayable?
-    avatar.attached? && avatar.attachment.persisted?
+    avatar.attachment&.persisted? || false
   end
 
   enum :role, { child: 0, parent: 1, admin: 2 }, default: :parent

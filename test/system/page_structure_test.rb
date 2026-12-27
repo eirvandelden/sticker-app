@@ -38,5 +38,7 @@ class PageStructureSystemTest < ApplicationSystemTestCase
     visit session_transfer_path(user.transfer_id)
 
     assert_selector "main", wait: 10
+    # The transfer redirects on; a visit made before that lands is overridden by it.
+    assert_no_current_path %r{/session/transfers/}, wait: 10
   end
 end
