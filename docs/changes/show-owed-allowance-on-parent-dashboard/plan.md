@@ -47,8 +47,7 @@ When a child has an owed allowance period, that child's dashboard row says so in
 - Changes to `AllowancePeriodGrantingJob`, `Allowance#grant_due_period!` or the payment endpoint.
 - `Transfer`.
 - Checking production data for Serena (Etienne's own step, see Verification note).
-- The `steep` red (generated `sig/rbs_rails`): a separate branch.
-- Gem advisories other than those listed in the Decisions line on the gem update: a separate branch. The `scan_ruby` red (rubyzip) is not worked on here, but only `selenium-webdriver` depends on `rubyzip` in `Gemfile.lock`, so removing Selenium probably clears it; the delivery records the real result.
+- The `steep`, `scan_ruby` and gem-advisory reds: PR #232 (`fix-red-main`) fixed them on `main` before this change was delivered; this branch is rebased onto it.
 
 ## Acceptance criteria
 
@@ -76,8 +75,8 @@ When a child has an owed allowance period, that child's dashboard row says so in
 - The worst case (three rows, each with a card ready and both kinds owed) must fit too — no case may push a child off the first screen.
 - If the worst case does not fit, the implementer may change CSS only; label changes stop the delivery with a `Decision needed:` line and the measured overflow — the agreed labels stay as agreed.
 - Give buttons show the amount only ("💰 € 5,00"), on both pages, and a row's buttons share one line — with CSS alone the worst case still overflowed the tab bar by 94.5 px; Etienne chose shorter labels over a scroll. If it still overflows, the delivery stops again with the measured overflow.
-- Pre-existing failures on main (2 Steep errors in generated `sig/rbs_rails` files; bundler-audit rubyzip, which the Selenium removal probably clears as a side effect) are recorded as limits of this delivery and fixed on separate branches — keeps this change to one concern.
-- Update action_text-trix, bootsnap, crass, kamal, puma and rdoc to their patched versions in this change, with `bundle update <gem> --conservative` — Etienne's answer on 2026-12-27: the pre-push `bundle-audit` hook refused the push for these advisories, which `main` already carries. This is a dependency change he approved; no plan critique ran on it.
+- Pre-existing failures on main (Chrome 159 teardown, Steep, rubyzip and other advisories) were fixed by PR #232 on 2026-12-27, before this change merged; this branch is rebased onto it — nothing of them is left to record as a limit except the Selenium backport below.
+- Drop this branch's own gem update and keep Cuprite on top of the rebased `main` — Etienne's answer on 2026-12-27 after PR #232 landed the same gem bumps; the Selenium backport PR #232 added to `test/application_system_test_case.rb` is removed with Selenium, and `test/system/session_reset_test.rb` is ported to Cuprite (no Selenium alert API).
 - Replace Selenium with Cuprite in this change, to fix the Chrome 159 system-test teardown "* is not a valid URL" — Etienne's request after delivery (2026-12-24); no reason given beyond the red check. The gem swap is approved by that request.
 
 ## Open questions
@@ -235,9 +234,9 @@ Checked by: steep check
 - `config/locales/en.yml`, `nl.yml`, `it.yml` — currency format, Give label, owed parts.
 - `config/i18n-tasks.yml` — only if `number.currency.*` is flagged unused.
 - `Gemfile`, `Gemfile.lock` — `selenium-webdriver` out, `cuprite` in (test group).
-- `Gemfile.lock` — six gems to patched versions (action_text-trix 2.1.21, bootsnap 1.27.1, crass 1.0.10, kamal 2.13.0, puma 8.2.1, rdoc 8.2.0).
 - `test/application_system_test_case.rb` — `driven_by :cuprite`, and `emulate_phone`/`clear_phone_emulation` send the CDP command through Ferrum.
 - `test/system/preferences_test.rb`, `test/system/parent_dashboard_fit_test.rb` — the `execute_cdp` calls move to the Ferrum command call.
+- `test/system/session_reset_test.rb` — the dialog helper drops the Selenium alert wait; Cuprite leaves an unhandled dialog open.
 - Tests: `test/integration/parent/children_dashboard_layout_test.rb`, `test/integration/parent_ui_test.rb`, `test/integration/parent/children_index_allowances_query_test.rb`, `test/integration/parent/children_index_sticker_query_test.rb` (new), `test/integration/allowance_summary_test.rb`, `test/controllers/parent/allowance_payments_controller_test.rb`, `test/models/allowance_test.rb`, `test/models/child_profile_test.rb`, `test/helpers/parent/dashboard_helper_test.rb` (new), `test/system/parent_dashboard_fit_test.rb`.
 
 ## Order of work
@@ -283,7 +282,7 @@ Checked by: steep check
 - Invariant: pocket money first, enforced by `ChildProfile#owing_allowances` → `test/models/child_profile_test.rb` `test_owing_allowances lists pocket money before clothing money`
 - Invariant: one press records one period → `test/controllers/parent/allowance_payments_controller_test.rb` existing `test_marking a payment given marks the oldest owed period`
 - Cuprite drives the system tests with no teardown error → check: `bin/rails test:system` runs every system test with no error, `grep -c selenium Gemfile Gemfile.lock` prints 0 for both files, and the CI `system-test` check is green on the pushed branch
-- The audit is clean after the gem update → check: `bundle exec bundler-audit check` prints "No vulnerabilities found", and `bin/rails test` and `bin/rails test:system` stay green
+- After the rebase onto `main`, `bundle exec bundler-audit check` prints "No vulnerabilities found" and `steep check` reports no error → check: both commands
 
 Per changed file, the unit tests expected:
 
