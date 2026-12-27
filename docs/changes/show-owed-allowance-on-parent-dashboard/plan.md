@@ -1,6 +1,6 @@
 # Plan: Show owed allowance on the parent dashboard
 
-Author: Etienne van Delden de la Haije. Status: accepted (2026-12-23). Type: bugfix. Delivery: autonomous. Codex: no.
+Author: Etienne van Delden de la Haije. Status: accepted (2026-12-24). Type: bugfix. Delivery: autonomous. Codex: no.
 
 ## Problem
 
@@ -26,7 +26,7 @@ When a child has an owed allowance period, that child's dashboard row says so in
 - The index preloads `allowances: :allowance_periods`; `Allowance#owed_periods` filters in memory. `test/integration/parent/children_index_allowances_query_test.rb` allows at most 2 allowance queries; `test/integration/allowance_summary_test.rb` holds a baseline of 3 for the child's own page.
 - No environment loads `rails-i18n` (`i18n-tasks` only reads its files), so `number_to_currency` gives "$5.00" in every locale today. The app locales must define the full currency format.
 - i18n keys for en, nl and it. Checks: `bin/rails test`, `bin/rails test:system`, `bin/rubocop`, `steep check`, `bin/erb_lint --lint-all --allow-no-files`, `npx @herb-tools/herb-lint`, `bundle exec ruby ./bin/check_i18n_normalized`, `bin/brakeman`, `bin/bundler-audit` if present.
-- Permissions approved: none needed. No gems or packages, no system tools, no migrations, no deploy files.
+- Permissions approved: replace the `selenium-webdriver` gem with `cuprite` (Etienne, 2026-12-24, after delivery: the Selenium teardown error "* is not a valid URL" keeps `system-test` red under Chrome 159). Cuprite drives Chrome through Ferrum over the DevTools protocol, which `execute_cdp` already uses. No other gems or packages, no system tools, no migrations, no deploy files. Gems install with `bi`.
 
 ## In scope
 
@@ -36,6 +36,7 @@ When a child has an owed allowance period, that child's dashboard row says so in
 - Euro formatting per locale (`number.currency.format` in en, nl, it).
 - Model methods for "owed" and "period amount", a helper for the status line, the row CSS, and tests.
 - Fix `test/integration/parent_ui_test.rb`'s "no badge" premise (see Risks).
+- Replace `selenium-webdriver` with `cuprite` for the system tests: `Gemfile`, `Gemfile.lock`, `test/application_system_test_case.rb`, and the 8 `execute_cdp` calls in 3 files (`test/application_system_test_case.rb` 2, `test/system/parent_dashboard_fit_test.rb` 5, `test/system/preferences_test.rb` 1). They become `page.driver.browser.page.command(...)`: `Ferrum::Browser#command` talks to the browser, not the page, so it cannot take `Emulation.*`.
 
 ## Out of scope
 
@@ -46,6 +47,7 @@ When a child has an owed allowance period, that child's dashboard row says so in
 - Changes to `AllowancePeriodGrantingJob`, `Allowance#grant_due_period!` or the payment endpoint.
 - `Transfer`.
 - Checking production data for Serena (Etienne's own step, see Verification note).
+- The `steep` red (generated `sig/rbs_rails`): a separate branch. The `scan_ruby` red (rubyzip) is not worked on here, but only `selenium-webdriver` depends on `rubyzip` in `Gemfile.lock`, so removing Selenium probably clears it; the delivery records the real result.
 
 ## Acceptance criteria
 
@@ -56,6 +58,7 @@ When a child has an owed allowance period, that child's dashboard row says so in
 - Serena owes nothing and has no card ready: her row shows no status line and no Give button, the same markup as today.
 - On Serena's own page, the owed zakgeld shows the Give button "💰 €5.00"; the `dl` with "1 payment still owed" stays.
 - Three children, each with a card ready and both kinds owed, fit above the tab bar on an iPhone 12 mini with Dutch labels.
+- The system tests run on Cuprite: `bin/rails test:system` passes with no "* is not a valid URL" teardown error, `selenium-webdriver` is gone from `Gemfile` and `Gemfile.lock`, and the CI `system-test` check is green.
 
 ## Decisions
 
@@ -72,7 +75,8 @@ When a child has an owed allowance period, that child's dashboard row says so in
 - The worst case (three rows, each with a card ready and both kinds owed) must fit too — no case may push a child off the first screen.
 - If the worst case does not fit, the implementer may change CSS only; label changes stop the delivery with a `Decision needed:` line and the measured overflow — the agreed labels stay as agreed.
 - Give buttons show the amount only ("💰 € 5,00"), on both pages, and a row's buttons share one line — with CSS alone the worst case still overflowed the tab bar by 94.5 px; Etienne chose shorter labels over a scroll. If it still overflows, the delivery stops again with the measured overflow.
-- Pre-existing failures on main (Chrome 159 system-test teardown "* is not a valid URL", bundler-audit rubyzip, 2 Steep errors in generated `sig/rbs_rails` files) are recorded as limits of this delivery and fixed on separate branches — keeps this change to one concern.
+- Pre-existing failures on main (2 Steep errors in generated `sig/rbs_rails` files; bundler-audit rubyzip, which the Selenium removal probably clears as a side effect) are recorded as limits of this delivery and fixed on separate branches — keeps this change to one concern.
+- Replace Selenium with Cuprite in this change, to fix the Chrome 159 system-test teardown "* is not a valid URL" — Etienne's request after delivery (2026-12-24); no reason given beyond the red check. The gem swap is approved by that request.
 
 ## Open questions
 
@@ -228,6 +232,9 @@ Checked by: steep check
 - `app/assets/stylesheets/3_modules/dashboard_row.css` — status line span and button grid.
 - `config/locales/en.yml`, `nl.yml`, `it.yml` — currency format, Give label, owed parts.
 - `config/i18n-tasks.yml` — only if `number.currency.*` is flagged unused.
+- `Gemfile`, `Gemfile.lock` — `selenium-webdriver` out, `cuprite` in (test group).
+- `test/application_system_test_case.rb` — `driven_by :cuprite`, and `emulate_phone`/`clear_phone_emulation` send the CDP command through Ferrum.
+- `test/system/preferences_test.rb`, `test/system/parent_dashboard_fit_test.rb` — the `execute_cdp` calls move to the Ferrum command call.
 - Tests: `test/integration/parent/children_dashboard_layout_test.rb`, `test/integration/parent_ui_test.rb`, `test/integration/parent/children_index_allowances_query_test.rb`, `test/integration/parent/children_index_sticker_query_test.rb` (new), `test/integration/allowance_summary_test.rb`, `test/controllers/parent/allowance_payments_controller_test.rb`, `test/models/allowance_test.rb`, `test/models/child_profile_test.rb`, `test/helpers/parent/dashboard_helper_test.rb` (new), `test/system/parent_dashboard_fit_test.rb`.
 
 ## Order of work
@@ -242,11 +249,15 @@ Checked by: steep check
 8. Change `_dashboard_progress` markup and `dashboard_row.css`; make the regression test and the worst-case fit test pass, with all existing fit tests. If CSS alone cannot make the worst case fit, stop with `Decision needed:` and the measured overflow.
 9. Update the "no badge" premise in `parent_ui_test.rb`; add the remaining integration tests; extend the query-count test setup with owed periods and confirm ≤2.
 10. Run every check from Constraints.
+11. Swap the driver (after the dashboard work passes on Selenium, apart from the known teardown error "* is not a valid URL", so a failure points at one change): confirm the Ferrum command API against the installed gems (`browser.page.command`, and `set_viewport`/`resize` for the phone size), replace `selenium-webdriver` with `cuprite` through `bi`, switch `driven_by`, move the `execute_cdp` calls, run `bin/rails test:system` locally (every test passes), then re-run every check. The teardown error comes from Chrome 159, so a local run may never have shown it: the CI `system-test` check on the pushed branch is the proof that it is gone.
 ## Risks
 
 - **Phone fit.** Fixture child `one` owes zakgeld (`owed_period_one`), so every existing fit test that renders that row gains a status line and a Give button: the "card ready" tests, and also "three children with no card ready…" (`parent_dashboard_fit_test.rb:33`). The worst case adds about one button row and one wrapped line per row. CSS alone may not be enough; the agreed fallback is to stop and ask.
 - **`parent_ui_test.rb` "tells the parent how many cards are ready"** asserts no `reward_badge` for child `one`, which now owes zakgeld. The behaviour change is intended: the test marks `owed_period_one` given first, so its premise (nothing to report) holds, and the test still proves "no card ready → no ready-cards text".
 - **`mark_allowance_given` gains `%{amount}`.** A call without `amount:` does not raise: I18n renders the literal "💰 Give %{amount}". The key and both call sites change in one step, after the label assertion exists, so the assertion catches it.
+- **Cuprite behaves differently from Selenium.** Cuprite clicks at coordinates and waits for the page differently, so a system test that passed on Selenium can fail or flake. The fit test measures layout through JavaScript and device emulation, which Ferrum supports; if a test needs more than the call-site change, fix the test, never skip it. If Cuprite does not remove the teardown error, stop with `Decision needed:` and the output.
+- **Viewport reset.** Ferrum sets its own 1400×1400 window with `Emulation.setDeviceMetricsOverride`, so `Emulation.clearDeviceMetricsOverride` in the teardowns also clears that size. `Capybara.reset_sessions!` follows, so this is probably harmless; if a test shows otherwise, restore the size with `page.driver.browser.resize` instead of clearing.
+- **Gem swap and CI.** CI installs gems from `Gemfile.lock`; `bundler-audit` and `scan_ruby` read it too. Cuprite pulls in `ferrum` and its dependencies: the lockfile diff is read before commit. The appkit rails-ci workflow already provides Chrome. Removing `selenium-webdriver` also drops `rubyzip` from the lockfile, so `scan_ruby` should turn green; record the actual CI result.
 - **Locale at broadcast time.** The broadcast renders with the default locale, as today. Out of scope.
 - **Steep and `BigDecimal`.** `rbs_collection.lock.yml` includes `bigdecimal`; if `Integer#to_d` is not typed, use `BigDecimal(amount_cents) / 100`.
 
@@ -268,6 +279,7 @@ Checked by: steep check
 - Invariant: `owing_allowances` excludes fully given allowances, enforced by `ChildProfile#owing_allowances` → `test/models/child_profile_test.rb` `test_owing_allowances skips an allowance whose periods are all given`
 - Invariant: pocket money first, enforced by `ChildProfile#owing_allowances` → `test/models/child_profile_test.rb` `test_owing_allowances lists pocket money before clothing money`
 - Invariant: one press records one period → `test/controllers/parent/allowance_payments_controller_test.rb` existing `test_marking a payment given marks the oldest owed period`
+- Cuprite drives the system tests with no teardown error → check: `bin/rails test:system` runs every system test with no error, `grep -c selenium Gemfile Gemfile.lock` prints 0 for both files, and the CI `system-test` check is green on the pushed branch
 
 Per changed file, the unit tests expected:
 
@@ -299,3 +311,13 @@ Domain skills applied: rails-architecture, rails-ui, software-design, glossary, 
 - The new helper lacked module-self for Steep and i18n-tasks-use comments for the dynamic key → fixed (both named in Signatures and in step 6)
 - No test covered the Dutch Give button label → fixed (the worst-case fit test asserts the Dutch Give labels; an Italian helper case is added too)
 - The Phone fit risk missed the "three children with no card ready" fit test → fixed (risk now lists it)
+
+### Round 2 (Claude, claude -p --model opus --permission-mode plan)
+
+- `Ferrum::Browser#command` sends to the browser, not the page, so the obvious port of `execute_cdp` fails → fixed (Files that change and step 11 name `page.driver.browser.page.command`)
+- "Three call sites" was wrong; there are 8 calls in 3 files → fixed (In scope lists the count per file)
+- Removing Selenium also removes `rubyzip`, so the rubyzip red likely clears here, contradicting "separate branch" → fixed (Out of scope, the Decision and the Gem swap risk now record the side effect and that the delivery records the real result)
+- Step 11 required a green Selenium run, but `system-test` on Selenium is the red check → fixed (step 11 now says "passes apart from the known teardown error")
+- Clearing the device metrics override also clears Ferrum's 1400×1400 viewport → fixed (new Risk "Viewport reset" with the `resize` fallback)
+- The Proof rests on CI because a local run may not show the Chrome 159 error → fixed (step 11 says CI `system-test` is the proof)
+- Nit: no blank line before `## Risks` → fixed (blank line added)
