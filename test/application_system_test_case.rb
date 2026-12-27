@@ -6,7 +6,7 @@ require "capybara/cuprite"
 Capybara.default_max_wait_time = 10
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :cuprite, screen_size: [ 1400, 1400 ], options: { process_timeout: 30 }
+  driven_by :cuprite, screen_size: [ 1400, 1400 ], options: { process_timeout: 30, timeout: 30 }
 
   teardown { clear_phone_emulation }
 
