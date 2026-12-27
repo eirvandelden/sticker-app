@@ -20,7 +20,7 @@ A behaviour-tracking and pocket-money app for a family. Parents award emoji stic
 bin/setup                 # install deps, prepare db, start server (--skip-server to skip that)
 bin/dev                   # run the server at http://localhost:3000
 bin/rails test            # unit/integration tests
-bin/rails test:system     # system tests (Capybara + Selenium)
+bin/rails test:system     # system tests (Capybara + Cuprite)
 bin/rubocop               # lint
 bin/brakeman              # security scan
 bin/rbs --collection=rbs_collection.yml collection install --frozen && bin/rails db:prepare rbs_rails:all  # generate sig/ (untracked); rerun after a migration or a route change
