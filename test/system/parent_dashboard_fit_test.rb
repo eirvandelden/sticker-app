@@ -23,8 +23,8 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
   teardown do
     @emulated_sessions.uniq.each do |name|
       Capybara.using_session(name) do
-        page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
-        page.driver.browser.execute_cdp("Emulation.setSafeAreaInsetsOverride", insets: {})
+        page.driver.browser.page.command("Emulation.clearDeviceMetricsOverride")
+        page.driver.browser.page.command("Emulation.setSafeAreaInsetsOverride", insets: {})
       end
     end
     Capybara.reset_sessions!
@@ -190,8 +190,8 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
   private
 
   def visit_on_iphone_12_mini_with_safe_areas(path)
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", **IPHONE_12_MINI_FULL_SCREEN)
-    page.driver.browser.execute_cdp("Emulation.setSafeAreaInsetsOverride", insets: SAFE_AREA_INSETS)
+    page.driver.browser.page.command("Emulation.setDeviceMetricsOverride", **IPHONE_12_MINI_FULL_SCREEN)
+    page.driver.browser.page.command("Emulation.setSafeAreaInsetsOverride", insets: SAFE_AREA_INSETS)
     @emulated_sessions << Capybara.session_name
     visit path
   end
@@ -281,7 +281,7 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
   end
 
   def visit_on_iphone_12_mini(path)
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", **IPHONE_12_MINI)
+    page.driver.browser.page.command("Emulation.setDeviceMetricsOverride", **IPHONE_12_MINI)
     @emulated_sessions << Capybara.session_name
     visit path
   end

@@ -38,7 +38,5 @@ class SessionResetTest < ApplicationSystemTestCase
 
   def open_confirm_dialog
     page.execute_script("setTimeout(() => confirm('probe'), 0)")
-    Selenium::WebDriver::Wait.new(ignore: Selenium::WebDriver::Error::NoSuchAlertError)
-                             .until { page.driver.browser.switch_to.alert }
   end
 end
