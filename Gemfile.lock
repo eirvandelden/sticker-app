@@ -28,7 +28,7 @@ GIT
 
 GIT
   remote: https://github.com/eirvandelden/rubocop-eirvandelden.git
-  revision: ba183c22a5fd2e614ab3c3d451dea0f4bfcf2562
+  revision: 66bb976d41258bb1bbafc407f4c06c2405e47645
   specs:
     rubocop-eirvandelden (1.0.0)
       rubocop (~> 1.92)
