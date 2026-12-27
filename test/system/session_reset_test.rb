@@ -14,9 +14,9 @@ class SessionResetTest < ApplicationSystemTestCase
     assert_nil page.evaluate_script("localStorage.getItem('probe')")
   end
 
-  test "resetting the session with a dialog open still signs the visitor out" do
+  test "resetting the session after a dialog was answered still signs the visitor out" do
     sign_in_parent
-    open_confirm_dialog
+    answer_confirm_dialog
 
     page.driver.reset!
 
@@ -36,7 +36,9 @@ class SessionResetTest < ApplicationSystemTestCase
     assert_current_path parent_children_path
   end
 
-  def open_confirm_dialog
-    page.execute_script("setTimeout(() => confirm('probe'), 0)")
+  # Cuprite answers a dialog nobody handles by itself, so none stays open at reset. Handle this one
+  # explicitly: it opens, the test accepts it, and the reset follows.
+  def answer_confirm_dialog
+    accept_confirm("probe") { page.execute_script("setTimeout(() => confirm('probe'), 0)") }
   end
 end
