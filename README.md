@@ -20,7 +20,7 @@ Sticker App is a behaviour-tracking app for parents and children. Parents award 
 
 ## Requirements
 
-- Ruby 4.0.3 (see `.ruby-version`)
+- Ruby 4.1.0 (see `.ruby-version`)
 - Rails ~> 8.1.2
 - SQLite (no Postgres or Redis required)
 
