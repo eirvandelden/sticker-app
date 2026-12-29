@@ -23,8 +23,8 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
   teardown do
     @emulated_sessions.uniq.each do |name|
       Capybara.using_session(name) do
-        page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
-        page.driver.browser.execute_cdp("Emulation.setSafeAreaInsetsOverride", insets: {})
+        page.driver.browser.page.command("Emulation.clearDeviceMetricsOverride")
+        page.driver.browser.page.command("Emulation.setSafeAreaInsetsOverride", insets: {})
       end
     end
     Capybara.reset_sessions!
@@ -50,6 +50,29 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
     assert_rows_fit_above_tab_bar
   end
 
+  test "a row with only a card ready keeps the button and line style it had before allowances" do
+    bob = child_profiles(:two)
+
+    sign_in users(:parent)
+    visit_on_iphone_12_mini parent_children_path
+
+    style = page.evaluate_script(<<~JS)
+      (() => {
+        const row = document.getElementById("#{dom_id(bob, :dashboard_row)}");
+        const css = (element, property) => getComputedStyle(element).getPropertyValue(property);
+        const reward = row.querySelector('form[action="#{parent_child_reward_path(bob)}"] button');
+        const footer = row.querySelector("footer button");
+        const progressText = row.querySelector("progress + p, p:not([id])");
+        const statusLine = document.getElementById("#{dom_id(bob, :reward_badge)}");
+        return ["font-size", "padding-top", "padding-left", "line-height"].map((property) =>
+          [property, css(reward, property), css(footer, property)]
+        ).concat([["status line-height", css(statusLine, "line-height"), css(progressText, "line-height")]]);
+      })()
+    JS
+
+    style.each { |property, actual, expected| assert_equal expected, actual, "Mark Rewarded row #{property}" }
+  end
+
   test "long names and Dutch labels still fit above the tab bar" do
     LONG_NAMES.each { |fixture, name| users(fixture).update!(name: name) }
     children.each { |child| make_card_ready child }
@@ -59,6 +82,21 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
 
     children.each { |child| assert_dashboard_row child, mark_rewarded: true, locale: :nl }
     assert_rows_fit_above_tab_bar
+  end
+
+  test "three children with a card ready and both allowances owed fit above the tab bar in Dutch" do
+    children.each do |child|
+      make_card_ready child
+      owe_both_allowances child
+    end
+
+    sign_in dutch_parent
+    visit_on_iphone_12_mini parent_children_path
+
+    children.each { |child| assert_owed_row child }
+    assert_rows_fit_above_tab_bar
+    assert_status_lines_not_cut_off
+    assert_row_buttons_on_one_line
   end
 
   test "mark rewarded on the dashboard gives the card and removes the button" do
@@ -152,8 +190,8 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
   private
 
   def visit_on_iphone_12_mini_with_safe_areas(path)
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", **IPHONE_12_MINI_FULL_SCREEN)
-    page.driver.browser.execute_cdp("Emulation.setSafeAreaInsetsOverride", insets: SAFE_AREA_INSETS)
+    page.driver.browser.page.command("Emulation.setDeviceMetricsOverride", **IPHONE_12_MINI_FULL_SCREEN)
+    page.driver.browser.page.command("Emulation.setSafeAreaInsetsOverride", insets: SAFE_AREA_INSETS)
     @emulated_sessions << Capybara.session_name
     visit path
   end
@@ -196,6 +234,45 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
     card
   end
 
+  def owe_both_allowances(child)
+    { zakgeld: 500, kleedgeld: 3000 }.each do |kind, cents|
+      allowance = child.allowances.find_by(kind: kind) ||
+                  child.allowances.create!(kind: kind, amount_cents: cents, frequency: :weekly, due_day: 5,
+                                           next_due_on: Date.today + 7)
+      allowance.allowance_periods.create!(due_on: Date.today - 3) if allowance.owed_periods.empty?
+    end
+    child.reload
+  end
+
+  def assert_owed_row(child)
+    within_dashboard_row(child) do
+      assert_button I18n.t("parent.actions.mark_rewarded", locale: :nl)
+      child.allowances.each do |allowance|
+        amount = ActionController::Base.helpers.number_to_currency(allowance.period_amount, locale: :nl)
+
+        assert_button I18n.t("parent.actions.mark_allowance_given", amount: amount, locale: :nl)
+      end
+    end
+  end
+
+  def assert_status_lines_not_cut_off
+    cut_off = page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll('[id^="reward_badge_"]')).filter((line) => line.scrollWidth > line.clientWidth).length
+    JS
+
+    assert_equal 0, cut_off, "Expected no status line to be cut off"
+  end
+
+  def assert_row_buttons_on_one_line
+    lines = page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll('[id^="dashboard_progress_"] > div'), (wrapper) =>
+        new Set(Array.from(wrapper.querySelectorAll("button"), (button) => Math.round(button.getBoundingClientRect().top))).size)
+    JS
+
+    assert_not_empty lines
+    lines.each { |count| assert_equal 1, count, "Expected every button of a row on one line" }
+  end
+
   def sign_in(user)
     visit session_transfer_path(user.transfer_id)
     # The transfer page auto-submits via a Stimulus controller; give it more time
@@ -204,7 +281,7 @@ class ParentDashboardFitTest < ApplicationSystemTestCase
   end
 
   def visit_on_iphone_12_mini(path)
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", **IPHONE_12_MINI)
+    page.driver.browser.page.command("Emulation.setDeviceMetricsOverride", **IPHONE_12_MINI)
     @emulated_sessions << Capybara.session_name
     visit path
   end

@@ -130,11 +130,20 @@ en:
       child_settings: Child settings
       overview: Overview
       profile: Profile
+  number:
+    currency:
+      format:
+        delimiter: ","
+        format: "%u%n"
+        precision: 2
+        separator: "."
+        unit: "€"
   parent:
     actions:
       give_penalty: "❌ Give Penalty"
       give_sticker: "🎉 Give Sticker"
-      mark_allowance_given: "💰 Mark given"
+      mark_allowance_given: "💰 %{amount}"
+      mark_allowance_given_label: Give %{amount} %{kind}
       mark_rewarded: "🎁 Mark Rewarded"
       view_history: "📊 History"
     allowances:
@@ -167,6 +176,13 @@ en:
       update:
         success: Avatar updated successfully
     dashboard:
+      allowance_owed:
+        kleedgeld:
+          one: "💰 %{amount} clothing allowance"
+          other: "💰 %{count}× %{amount} clothing allowance"
+        zakgeld:
+          one: "💰 %{amount} pocket money"
+          other: "💰 %{count}× %{amount} pocket money"
       goal: 'Saving for: %{goal}'
       progress: 'Progress: %{current} / %{total} stickers'
       rewardable_cards:

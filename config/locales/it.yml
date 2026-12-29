@@ -130,11 +130,20 @@ it:
       child_settings: Impostazioni dei bambini
       overview: Panoramica
       profile: Profilo
+  number:
+    currency:
+      format:
+        delimiter: "."
+        format: "%n %u"
+        precision: 2
+        separator: ","
+        unit: "€"
   parent:
     actions:
       give_penalty: "❌ Dai penalita"
       give_sticker: "🎉 Dai adesivo"
-      mark_allowance_given: "💰 Segna pagato"
+      mark_allowance_given: "💰 %{amount}"
+      mark_allowance_given_label: Paga %{amount} %{kind}
       mark_rewarded: "🎁 Segna premiato"
       view_history: "📊 Cronologia"
     allowances:
@@ -167,6 +176,13 @@ it:
       update:
         success: Avatar aggiornato con successo
     dashboard:
+      allowance_owed:
+        kleedgeld:
+          one: "💰 %{amount} indennità abbigliamento"
+          other: "💰 %{count}× %{amount} indennità abbigliamento"
+        zakgeld:
+          one: "💰 %{amount} paghetta"
+          other: "💰 %{count}× %{amount} paghetta"
       goal: 'Risparmia per: %{goal}'
       progress: 'Progresso: %{current} / %{total} adesivi'
       rewardable_cards:

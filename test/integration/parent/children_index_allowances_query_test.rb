@@ -5,8 +5,9 @@ class Parent::ChildrenIndexAllowancesQueryTest < ActionDispatch::IntegrationTest
     @parent = users(:parent)
     @children = [ child_profiles(:two), child_profiles(:three) ]
     @children.each do |child|
-      Allowance.create!(child_profile: child, kind: :zakgeld, amount_cents: 500,
-                        frequency: :weekly, due_day: 5, next_due_on: Date.today + 7)
+      allowance = Allowance.create!(child_profile: child, kind: :zakgeld, amount_cents: 500,
+                                    frequency: :weekly, due_day: 5, next_due_on: Date.today + 7)
+      allowance.allowance_periods.create!(due_on: Date.today)
     end
   end
 

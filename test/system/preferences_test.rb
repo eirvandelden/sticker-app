@@ -85,7 +85,7 @@ class PreferencesSystemTest < ApplicationSystemTestCase
     end
 
     def emulate_color_scheme(value)
-      page.driver.browser.execute_cdp(
+      page.driver.browser.page.command(
         "Emulation.setEmulatedMedia",
         features: [
           {
