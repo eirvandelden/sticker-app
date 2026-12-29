@@ -5,7 +5,7 @@ gem "rails", "~> 8.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 gem "mvpa-css", github: "eirvandelden/mvpa.css", tag: "7.0.0"
-gem "appkit", github: "eirvandelden/appkit", tag: "7.0.0"
+gem "appkit", github: "eirvandelden/appkit", tag: "7.0.1"
 # Use sqlite3 as the database for Active Record
 gem "sqlite3", ">= 2.1"
 # Use the Puma web server [https://github.com/puma/puma]
