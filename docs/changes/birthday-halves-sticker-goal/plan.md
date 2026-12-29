@@ -53,6 +53,7 @@ Children (dashboard progress), parents (child card and progress views, rewarding
 - Keep a birthday-completed card complete after midnight — otherwise the reward is lost at midnight.
 - A 29 February birthday counts on 28 February in non-leap years — nearest earlier day.
 - Use the lower of today's and the stamp-day requirement for a stamped card — keeps `sticker_card_test.rb:155` green; "always complete" would change behaviour on every day.
+- A penalty created after the stamp day drops the stamp-day minimum, so today's full requirement applies — Etienne chose this in review round 2, so the normal-day penalty criterion holds for birthday-stamped cards.
 - Autonomous delivery, no Codex review — small change, fresh decisions.
 
 ## Open questions
@@ -127,7 +128,7 @@ Checked by: steep check
 ### Complexity
 
 - `birthday?`: no queries.
-- `required_stickers`: 1 count query, as today. `completed?` and `rewardable?`: 2 count queries, as today.
+- `required_stickers`: 1 count query, as today, plus 1 existence query for a stamped card. `completed?` and `rewardable?`: 2 count queries, as today.
 - `progress_total_label`: 1 count query, down from 2 when the card has penalties.
 - The birthday check reads `child_profile`. It adds no query when the association is loaded, which holds for cards read through `child_profile.sticker_cards`. A card loaded alone adds one cached `ChildProfile` query.
 
@@ -138,7 +139,7 @@ Checked by: steep check
 - For a card that was not completed on a birthday, off the birthday the requirement equals `sticker_goal + negative_count`.
 - The label text and the progress maximum come from the same effective requirement.
 - A card stamped on a birthday stays complete while its positive count meets the birthday requirement (minimum over the two days).
-- A penalty after stamping can still un-complete the card.
+- A penalty after stamping can still un-complete the card; a penalty after the stamp day always does.
 
 ### Alternatives
 
@@ -192,6 +193,8 @@ None beyond `## Decisions`.
 - Nil birthdate → `test/models/child_profile_test.rb` `without a birthdate it is never a birthday`
 - Label on the birthday → `test/models/sticker_card_test.rb` `progress label shows the halved total on the birthday`
 - Whole flow → `test/integration/birthday_goal_test.rb` `a birthday sticker completes the card and creates the next one`
+- A penalty after the birthday revokes a birthday-completed card → `test/models/sticker_card_test.rb` `a penalty after the birthday takes a birthday-completed card off the ready-to-reward list`
+- A penalty on the birthday after completion keeps it → `test/models/sticker_card_test.rb` `a penalty on the birthday after completion leaves the birthday-completed card rewardable`
 - Query count: `progress_total_label` runs one count query with a loaded `child_profile` → `test/models/sticker_card_test.rb` `progress label runs a single query`
 - Query count: `rewardable_sticker_cards_count` adds no `ChildProfile` query per card → `test/models/child_profile_test.rb` `rewardable cards count adds no profile queries`
 - Invariant: requirement never below 1, enforced by `required_stickers` → `test/models/sticker_card_test.rb` `birthday requirement rounds down but never below one`

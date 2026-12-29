@@ -218,6 +218,36 @@ class StickerCardTest < ActiveSupport::TestCase
     end
   end
 
+  test "a penalty after the birthday takes a birthday-completed card off the ready-to-reward list" do
+    child = create_child(goal: 10, birthdate: Date.new(2015, 6, 15))
+    card = child.active_sticker_card
+
+    travel_to Time.zone.local(2026, 6, 15, 12) do
+      5.times { card.stickers.create!(kind: :positive) }
+    end
+
+    travel_to Time.zone.local(2026, 6, 16, 12) do
+      card.stickers.create!(kind: :negative)
+
+      assert_not card.reload.rewardable?
+      assert_equal 11, card.required_stickers
+    end
+  end
+
+  test "a penalty on the birthday after completion leaves the birthday-completed card rewardable" do
+    child = create_child(goal: 10, birthdate: Date.new(2015, 6, 15))
+    card = child.active_sticker_card
+
+    travel_to Time.zone.local(2026, 6, 15, 12) do
+      5.times { card.stickers.create!(kind: :positive) }
+      card.stickers.create!(kind: :negative)
+    end
+
+    travel_to Time.zone.local(2026, 6, 16, 12) do
+      assert_predicate card.reload, :rewardable?
+    end
+  end
+
   test "a penalty on the birthday can leave the halved requirement unchanged" do
     child = create_child(goal: 10, birthdate: Date.new(2015, 6, 15))
     card = child.active_sticker_card
