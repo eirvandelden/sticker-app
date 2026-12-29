@@ -6,6 +6,8 @@
 - **Menu map** — the ordered hubs and pages of one role, built once per request for the signed-in user.
 - **Origin** — the `from` query value (`<hub>` or `<hub>.<page>`) that lets a record find its way back.
 - **Page** — one entry of a hub that opens with GET, or a submit page (`Appkit::Menu::Page`).
+- **Penalty** (Straf) — a sticker of kind `negative`; it adds one square to the card and is never drawn on the child's card. Avoid: negative sticker, failure.
 - **Rail** — the `nav.rail` list of hubs; on a phone it is the tab bar.
+- **Square** (vakje) — one position on a sticker card; a card has `required_stickers` squares, an earned sticker fills one, an empty one shows only its outline. Avoid: slot, place, tile.
 - **Submit page** — a page whose tile or hub-column item sends a non-GET request, such as Uitloggen (`verb: :delete`).
 - **Tile** — a landing-page link to one page of the hub.
