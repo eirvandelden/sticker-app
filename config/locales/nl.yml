@@ -70,9 +70,6 @@ nl:
           one: "%{count} keer nog te ontvangen"
           other: "%{count} keer nog te ontvangen"
         zakgeld: Zakgeld
-      completed:
-        one: "Je hebt 1 kaart vol 🎁"
-        other: "Je hebt %{count} kaarten vol 🎁"
       earned: Je hebt %{current} van %{total} stickers verdient.
       gave_you: gaf je
       goal: 'Spaart voor: %{goal}'
@@ -80,6 +77,9 @@ nl:
         one: "🎉 Je hebt 1 nieuwe sticker verdiend!"
         other: "🎉 Je hebt %{count} nieuwe stickers verdiend!"
       no_card: Je hebt nog geen sticker kaart.
+      rewardable_cards:
+        one: "1 kaart wacht op je beloning 🎁"
+        other: "%{count} kaarten wachten op je beloning 🎁"
       someone: Iemand
       title: Jouw sticker kaart
   common:

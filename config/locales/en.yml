@@ -70,9 +70,6 @@ en:
           one: "%{count} payment still owed"
           other: "%{count} payments still owed"
         zakgeld: Pocket money
-      completed:
-        one: "You've completed 1 card so far 🎁"
-        other: "You've completed %{count} cards so far 🎁"
       earned: You've earned %{current} out of %{total} stickers.
       gave_you: gave you
       goal: 'Saving for: %{goal}'
@@ -80,6 +77,9 @@ en:
         one: "🎉 You got 1 new sticker since last time!"
         other: "🎉 You got %{count} new stickers since last time!"
       no_card: You don't have a sticker card yet.
+      rewardable_cards:
+        one: "1 card is waiting for its reward 🎁"
+        other: "%{count} cards are waiting for their reward 🎁"
       someone: Someone
       title: Your Sticker Card
   common:

@@ -144,6 +144,7 @@ class ChildFlowTest < ActionDispatch::IntegrationTest
     get child_dashboard_path
 
     assert_select "##{dom_id(@profile, :rewardable_cards)}", count: 0
+    assert_select "p", text: /so far/, count: 0
   end
 
   test "child dashboard hides the rewardable cards line when no card is completed" do
@@ -152,6 +153,7 @@ class ChildFlowTest < ActionDispatch::IntegrationTest
     get child_dashboard_path
 
     assert_select "##{dom_id(@profile, :rewardable_cards)}", count: 0
+    assert_select "p", text: /so far/, count: 0
   end
 
   test "child dashboard shows the rewardable cards line in Dutch" do
