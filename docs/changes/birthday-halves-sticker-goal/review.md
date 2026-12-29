@@ -35,3 +35,11 @@ Checks run: `bin/rails test` 386 runs, 0 failures; `bin/rubocop app test`, `bin/
 Round 3 is closed: `requirement_over` now computes the stamp-day requirement first and runs `penalty_after_stamp_day?` only when it is lower than today's, so a card stamped on a normal day runs no extra query, and `### Complexity` says so. Bugs: the `&&` short-circuits before the ternary, so the result is unchanged from round 3; the child partial and the parent progress partial both read the same effective requirement and label. Security: no new input or query. Compliance: every acceptance criterion and every `## Proof` test maps to a test in the diff; no existing test was weakened, skipped or deleted. Design: no new public method; no Law of Demeter chain; no N+1; the glossary lists no `Avoid:` word.
 
 No findings.
+
+## Round 5 — 2026-12-29T15:34Z — 42c5eef
+
+Checks run: `bin/rails test` 407 runs, 0 failures; `bin/rubocop app test`, `bin/brakeman` and `bundler-audit check --update`, all clean. `steep check` did not run locally (no generated `sig/`); CI runs it.
+
+Round 4 is closed. The only new code commit is the `nokogiri` 1.19.7 → 1.20.0 bump. Bugs: it changes `Gemfile.lock` only, keeps every platform entry with a checksum, and the suite passes on it. Security: `bundler-audit` now reports no vulnerabilities. Compliance: `## Constraints` and `## Files that change` record the bump as Etienne's exception; every acceptance criterion and every `## Proof` test still maps to a test in the diff; no existing test was weakened, skipped or deleted. Design: no new public method; no Law of Demeter chain; no N+1; the glossary lists no `Avoid:` word.
+
+No findings.
