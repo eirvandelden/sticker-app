@@ -70,9 +70,6 @@ it:
           one: "%{count} pagamento ancora dovuto"
           other: "%{count} pagamenti ancora dovuti"
         zakgeld: Paghetta
-      completed:
-        one: "Hai completato 1 scheda finora 🎁"
-        other: "Hai completato %{count} schede finora 🎁"
       earned: Hai guadagnato %{current} su %{total} adesivi.
       gave_you: ti ha dato
       goal: 'Risparmia per: %{goal}'
@@ -80,6 +77,9 @@ it:
         one: "🎉 Hai ricevuto 1 nuovo adesivo dall'ultima volta!"
         other: "🎉 Hai ricevuto %{count} nuovi adesivi dall'ultima volta!"
       no_card: Non hai ancora una scheda adesivi.
+      rewardable_cards:
+        one: "1 scheda aspetta il tuo premio 🎁"
+        other: "%{count} schede aspettano il tuo premio 🎁"
       someone: Qualcuno
       title: La tua scheda adesivi
   common:

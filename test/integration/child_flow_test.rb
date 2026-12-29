@@ -126,6 +126,47 @@ class ChildFlowTest < ActionDispatch::IntegrationTest
     assert_select "div[data-confetti-completed-card-ids-value=?]", [ still_open_card.id ].to_json
   end
 
+  test "child dashboard counts only cards waiting for their reward" do
+    complete_and_reward_first_card
+    complete_card(@profile.active_sticker_card)
+    sign_in_as @child
+
+    get child_dashboard_path
+
+    assert_equal 1, @profile.rewardable_sticker_cards_count
+    assert_select "##{dom_id(@profile, :rewardable_cards)}", text: I18n.t("child.dashboard.rewardable_cards", count: 1)
+  end
+
+  test "child dashboard hides the rewardable cards line once every completed card is rewarded" do
+    complete_and_reward_first_card
+    sign_in_as @child
+
+    get child_dashboard_path
+
+    assert_select "##{dom_id(@profile, :rewardable_cards)}", count: 0
+    assert_select "p", text: /so far/, count: 0
+  end
+
+  test "child dashboard hides the rewardable cards line when no card is completed" do
+    sign_in_as @child
+
+    get child_dashboard_path
+
+    assert_select "##{dom_id(@profile, :rewardable_cards)}", count: 0
+    assert_select "p", text: /so far/, count: 0
+  end
+
+  test "child dashboard shows the rewardable cards line in Dutch" do
+    complete_card(@card)
+    complete_card(@profile.active_sticker_card)
+    @child.update!(locale: "nl")
+    sign_in_as @child
+
+    get child_dashboard_path
+
+    assert_select "##{dom_id(@profile, :rewardable_cards)}", text: "2 kaarten wachten op je beloning 🎁"
+  end
+
   test "child dashboard has a single main landmark" do
     sign_in_as @child
     get child_dashboard_path
@@ -168,5 +209,16 @@ class ChildFlowTest < ActionDispatch::IntegrationTest
 
     assert_allowance_detail "Pocket money", /1 payment still owed/
     assert_allowance_detail "Clothing allowance", /Up to date/
+  end
+
+  private
+
+  def complete_card(card)
+    (card.reload.required_stickers - card.positive_count).times { card.stickers.create!(kind: :positive) }
+  end
+
+  def complete_and_reward_first_card
+    complete_card(@card)
+    @card.reload.update!(reward_given: true)
   end
 end

@@ -42,10 +42,11 @@
       <p><%= t("child.dashboard.goal", goal: card.goal) %></p>
     <% end %>
 
-    <% completed_message = t("child.dashboard.completed", count: child_profile.sticker_cards.where.not(completed_at: nil).count) %>
+    <% rewardable = child_profile.rewardable_sticker_cards_count %>
+    <% if rewardable.positive? %>
+      <p id="<%= dom_id(child_profile, :rewardable_cards) %>"><%= t("child.dashboard.rewardable_cards", count: rewardable) %></p>
+    <% end %>
   <% else %>
-    <% completed_message = t("child.dashboard.no_card") %>
+    <p><%= t("child.dashboard.no_card") %></p>
   <% end %>
-
-  <p><%= completed_message %></p>
 </section>
