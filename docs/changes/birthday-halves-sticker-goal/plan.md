@@ -16,7 +16,7 @@ Children (dashboard progress), parents (child card and progress views, rewarding
 
 ## Constraints
 
-- No new gem, migration or deploy file (no permissions needed).
+- No new gem, migration or deploy file. Exception, at Etienne's instruction at delivery: `nokogiri` 1.19.7 → 1.20.0 in `Gemfile.lock` only, because `bundler-audit` fails on 1.19.7 and `deliver` needs a passing audit.
 - Computed at read time from today's date; no stored goal changes.
 - Existing behaviour on every other day stays identical.
 
@@ -162,6 +162,7 @@ None beyond `## Decisions`.
 - `app/models/child_profile.rb` — add `birthday?` and private `birthday_in`.
 - `app/models/sticker_card.rb` — change `required_stickers`, `progress_total_label`; add two private helpers.
 - `app/views/child/dashboard/_card.html.erb` — empty slots on a halved card.
+- `Gemfile.lock` — `nokogiri` 1.20.0 (audit fix).
 - `test/models/child_profile_test.rb`, `test/models/sticker_card_test.rb`, one integration test that renders the child dashboard.
 
 ## Order of work
