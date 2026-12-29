@@ -128,7 +128,7 @@ Checked by: steep check
 ### Complexity
 
 - `birthday?`: no queries.
-- `required_stickers`: 1 count query, as today, plus 1 existence query for a stamped card. `completed?` and `rewardable?`: 2 count queries, as today.
+- `required_stickers`: 1 count query, as today, plus 1 existence query only for a stamped card whose stamp day requirement is lower than today's. `completed?` and `rewardable?`: 2 count queries, as today.
 - `progress_total_label`: 1 count query, down from 2 when the card has penalties.
 - The birthday check reads `child_profile`. It adds no query when the association is loaded, which holds for cards read through `child_profile.sticker_cards`. A card loaded alone adds one cached `ChildProfile` query.
 

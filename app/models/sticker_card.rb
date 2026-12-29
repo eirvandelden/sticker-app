@@ -94,9 +94,10 @@ class StickerCard < ApplicationRecord
   # @rbs (Integer negatives, ?on: Date) -> Integer
   def requirement_over(negatives, on: Date.current)
     today = requirement_on(on, negatives)
-    return today if completed_at.nil? || penalty_after_stamp_day?
+    return today if completed_at.nil?
 
-    [ today, requirement_on(completed_at.to_date, negatives) ].min
+    stamped = requirement_on(completed_at.to_date, negatives)
+    stamped < today && !penalty_after_stamp_day? ? stamped : today
   end
 
   # Returns the requirement on a day: the goal plus penalties, halved on the child's birthday.
