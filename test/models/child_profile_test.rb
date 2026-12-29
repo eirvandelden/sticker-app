@@ -24,6 +24,47 @@ class ChildProfileTest < ActiveSupport::TestCase
     end
   end
 
+  test "it is the birthday on the birthdate in a later year" do
+    profile = child_profiles(:one)
+    profile.birthdate = Date.new(2015, 6, 15)
+
+    assert profile.birthday?(on: Date.new(2026, 6, 15))
+    assert_not profile.birthday?(on: Date.new(2026, 6, 16))
+    assert_not profile.birthday?(on: Date.new(2015, 6, 15))
+  end
+
+  test "without a birthdate it is never a birthday" do
+    profile = child_profiles(:one)
+    profile.birthdate = nil
+
+    assert_not profile.birthday?(on: Date.new(2026, 6, 15))
+  end
+
+  test "a 29 February birthday falls on 28 February in a non-leap year" do
+    profile = child_profiles(:one)
+    profile.birthdate = Date.new(2016, 2, 29)
+
+    assert profile.birthday?(on: Date.new(2027, 2, 28))
+    assert_not profile.birthday?(on: Date.new(2027, 3, 1))
+    assert profile.birthday?(on: Date.new(2028, 2, 29))
+    assert_not profile.birthday?(on: Date.new(2028, 2, 28))
+  end
+
+  test "rewardable cards count adds no profile queries" do
+    user = User.create!(name: "Kid", email: "kid_#{SecureRandom.hex(4)}@example.com",
+      password: "password", role: :child)
+    profile = user.child_profile
+    profile.update!(birthdate: Date.new(2015, 6, 15))
+    2.times { profile.sticker_cards.create! }
+    profile = ChildProfile.find(profile.id)
+    queries = []
+    counter = ->(*, payload) { queries << payload[:sql] if payload[:sql].match?(/FROM "child_profiles"/) }
+
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { profile.rewardable_sticker_cards_count }
+
+    assert_empty queries
+  end
+
   test "sticker goal is required" do
     profile = child_profiles(:one)
     profile.sticker_goal = nil
