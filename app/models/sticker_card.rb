@@ -32,6 +32,12 @@ class StickerCard < ApplicationRecord
     sticker_goal + negative_count
   end
 
+  # Counts the squares that no earned sticker fills; never below zero.
+  # @rbs () -> Integer
+  def empty_squares
+    [ required_stickers - positive_count, 0 ].max
+  end
+
   # Returns the goal as text, with the penalties added when there are any.
   # @rbs () -> String
   def progress_total_label

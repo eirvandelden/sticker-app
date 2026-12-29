@@ -18,23 +18,11 @@
               aria-label="<%= t("child.dashboard.earned", current: earned, total: required) %>"></progress>
 
     <ul class="stickers">
-      <% all_stickers = [] %>
-      <% card.stickers.positive.each do |s| %>
-        <% all_stickers << { emoji: s.emoji, type: "positive", created_at: s.created_at } %>
+      <% card.stickers.positive.order(:created_at).each do |sticker| %>
+        <li class="positive"><%= sticker.emoji %></li>
       <% end %>
-      <% card.stickers.negative.each do |s| %>
-        <% all_stickers << { emoji: "❌", type: "negative", created_at: s.created_at } %>
-      <% end %>
-      <% all_stickers.sort_by! { |s| s[:created_at] } %>
-
-      <% all_stickers.each do |sticker| %>
-        <li class="<%= sticker[:type] %>">
-          <%= sticker[:emoji] %>
-        </li>
-      <% end %>
-
-      <% (required - all_stickers.length).times do %>
-        <li class="empty">⭐</li>
+      <% card.empty_squares.times do %>
+        <li class="empty"></li>
       <% end %>
     </ul>
 

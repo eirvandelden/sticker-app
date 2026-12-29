@@ -19,11 +19,6 @@ ul.stickers > li {
   background: var(--color-bg-lighter);
 }
 
-ul.stickers > li.negative {
-  border-color: var(--color-danger);
-  background: color-mix(in oklch, var(--color-danger) 14%, var(--color-bg-lighter));
-}
-
 ul.stickers > li.empty {
   opacity: 0.3;
 }
