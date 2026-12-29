@@ -214,3 +214,5 @@ Domain skills applied: rails-architecture, software-design, rails-ui, rails-test
 - The ordering test setup is underspecified and card three cannot show order or stay open → fixed (Test setup names card one with a dated 🌈, a penalty, a 🦄 and nth-child assertions)
 - An HTML assertion cannot prove the outline of an empty square shows → fixed (criterion split: no text by the integration test, visible outline by the browser check)
 - The plan says the realtime system test asserts only progress values, but it also asserts notifications and confetti → fixed (now says it asserts no `ul.stickers` content)
+
+Reproduction: committed

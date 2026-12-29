@@ -175,6 +175,34 @@ class StickerCardTest < ActiveSupport::TestCase
     assert_includes card.errors[:reward_given], "can't be set unless the card is completed"
   end
 
+  test "empty squares equal the sticker goal on a new card" do
+    card = create_child(goal: 3).sticker_cards.create!
+
+    assert_equal 3, card.empty_squares
+  end
+
+  test "a penalty adds one empty square" do
+    card = create_child(goal: 3).sticker_cards.create!
+    card.stickers.create!(kind: :negative)
+
+    assert_equal 4, card.empty_squares
+  end
+
+  test "an earned sticker fills one empty square" do
+    card = create_child(goal: 3).sticker_cards.create!
+    card.stickers.create!(kind: :positive)
+
+    assert_equal 2, card.empty_squares
+  end
+
+  test "empty squares never drop below zero on an over-full card" do
+    card = create_child(goal: 1).sticker_cards.create!
+    card.stickers.create!(kind: :positive)
+    card.stickers.create!(kind: :positive)
+
+    assert_equal 0, card.empty_squares
+  end
+
   private
 
   def create_child(goal:)

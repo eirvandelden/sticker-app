@@ -35,21 +35,45 @@ class ChildFlowTest < ActionDispatch::IntegrationTest
     assert_select "progress[aria-label=?]", I18n.t("child.dashboard.earned", current: 0, total: 2)
   end
 
-  test "child card lists stickers as list items with star slots" do
-    profile = child_profiles(:three)
-    card = profile.active_sticker_card
+  test "a penalty adds an empty square to the child card and draws no cross" do
+    card = child_profiles(:three).active_sticker_card
     card.stickers.create!(kind: :negative)
     sign_in_as users(:user_three)
 
     get child_dashboard_path
 
-    empty_slots = card.reload.required_stickers - card.stickers.count
+    assert_select "ul.stickers > li", count: 4
+    assert_select "ul.stickers > li.positive", count: 2
+    assert_select "ul.stickers > li.empty", count: 2
+    assert_select "ul.stickers > li.empty", text: /\S/, count: 0
+    assert_select "ul.stickers > li.negative", count: 0
+    assert_select "ul.stickers", text: /❌/, count: 0
+  end
 
-    assert_operator empty_slots, :>, 0
-    assert_select "ul.stickers > li.positive", count: card.positive_count
-    assert_select "ul.stickers > li.negative", text: /❌/, count: 1
-    assert_select "ul.stickers > li.empty", text: "⭐", count: empty_slots
-    assert_select "ul.stickers > section, ul.stickers > article", count: 0
+  test "a child with only a penalty sees empty squares and no cross" do
+    @card.stickers.positive.destroy_all
+    sign_in_as @child
+
+    get child_dashboard_path
+
+    assert_select "ul.stickers > li", count: 2
+    assert_select "ul.stickers > li.empty", count: 2
+    assert_select "ul.stickers", text: /❌/, count: 0
+  end
+
+  test "earned stickers fill the squares oldest first" do
+    @card.stickers.positive.destroy_all
+    @card.stickers.create!(kind: :positive, emoji: "🌈", created_at: 2.days.ago)
+    @card.stickers.create!(kind: :negative, created_at: 1.day.ago)
+    @card.stickers.create!(kind: :positive, emoji: "🦄")
+    sign_in_as @child
+
+    get child_dashboard_path
+
+    assert_select "ul.stickers > li:nth-child(1)", text: "🌈"
+    assert_select "ul.stickers > li:nth-child(2)", text: "🦄"
+    assert_select "ul.stickers > li.empty", count: 1
+    assert_select "ul.stickers", text: /❌/, count: 0
   end
 
   test "viewing the dashboard exposes completed card ids" do
