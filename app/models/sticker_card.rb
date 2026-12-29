@@ -26,18 +26,23 @@ class StickerCard < ApplicationRecord
     stickers.negative.count
   end
 
-  # Returns the positive stickers needed to finish the card, raised by each penalty.
-  # @rbs () -> Integer
-  def required_stickers
-    sticker_goal + negative_count
+  # Returns the positive stickers needed to finish the card: penalties raise it, a birthday halves it.
+  # A stamped card keeps the lower of today's and its stamp day's requirement.
+  # @rbs (?on: Date) -> Integer
+  def required_stickers(on: Date.current)
+    requirement_over(negative_count, on: on)
   end
 
-  # Returns the goal as text, with the penalties added when there are any.
+  # Returns the goal as text from the effective requirement: the halved total when it is lower than
+  # the full total, else the goal or the goal and penalties as before.
   # @rbs () -> String
   def progress_total_label
-    return sticker_goal.to_s if negative_count.zero?
+    negatives = negative_count
+    required = requirement_over(negatives)
+    return required.to_s if required < sticker_goal + negatives
+    return sticker_goal.to_s if negatives.zero?
 
-    "#{sticker_goal}+#{negative_count}"
+    "#{sticker_goal}+#{negatives}"
   end
 
   # Tells whether the card has enough positive stickers.
@@ -82,6 +87,31 @@ class StickerCard < ApplicationRecord
     if reward_given? && !completed?
       errors.add(:reward_given, "can't be set unless the card is completed")
     end
+  end
+
+  # Returns the requirement for the given penalties, lowered to the stamp day's when the card is stamped
+  # and no penalty came after the stamp day.
+  # @rbs (Integer negatives, ?on: Date) -> Integer
+  def requirement_over(negatives, on: Date.current)
+    today = requirement_on(on, negatives)
+    stamp = completed_at
+    return today if stamp.nil?
+
+    stamped = requirement_on(stamp.to_date, negatives)
+    stamped < today && !penalty_after?(stamp.to_date) ? stamped : today
+  end
+
+  # Returns the requirement on a day: the goal plus penalties, halved on the child's birthday.
+  # @rbs (Date day, Integer negatives) -> Integer
+  def requirement_on(day, negatives)
+    total = sticker_goal + negatives
+    child_profile.birthday?(on: day) ? [ 1, total / 2 ].max : total
+  end
+
+  # Tells whether a penalty was added after the given day.
+  # @rbs (Date day) -> bool
+  def penalty_after?(day)
+    stickers.negative.exists?([ "created_at >= ?", day.next_day.beginning_of_day ])
   end
 
   # Stamps the time at which the card first became complete.

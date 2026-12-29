@@ -10,6 +10,15 @@ class ChildProfile < ApplicationRecord
 
   validates :sticker_goal, presence: true, numericality: { only_integer: true, greater_than: 0 }
 
+  # Tells whether the date is the child's birthday; a 29 Feb birthday falls on 28 Feb in non-leap years.
+  # @rbs (?on: Date) -> bool
+  def birthday?(on: Date.current)
+    born = birthdate
+    return false if born.nil? || on.year <= born.year
+
+    on == birthday_in(born, on.year)
+  end
+
   # Returns the newest sticker card, creating one if none exists.
   # @rbs () -> StickerCard
   def active_sticker_card
@@ -116,5 +125,12 @@ class ChildProfile < ApplicationRecord
 
     card = active_sticker_card
     card.update!(goal: goal) unless card.goal_overridden?
+  end
+
+  # Returns the birthday in a year, using 28 Feb when 29 Feb does not exist.
+  # @rbs (Date born, Integer year) -> Date
+  def birthday_in(born, year)
+    day = Date.valid_date?(year, born.month, born.day) ? born.day : 28
+    born.change(year: year, day: day)
   end
 end
