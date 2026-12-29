@@ -129,6 +129,7 @@ class ChildProfile < ApplicationRecord
   # Returns the birthday in a year, using 28 Feb when 29 Feb does not exist.
   # @rbs (Integer year) -> Date
   def birthday_in(year)
-    birthdate.change(year: year, day: Date.valid_date?(year, birthdate.month, birthdate.day) ? birthdate.day : 28)
+    day = Date.valid_date?(year, birthdate.month, birthdate.day) ? birthdate.day : 28
+    birthdate.change(year: year, day: day)
   end
 end
