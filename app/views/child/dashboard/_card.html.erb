@@ -33,7 +33,10 @@
         </li>
       <% end %>
 
-      <% (required - all_stickers.length).times do %>
+      <%# A halved requirement leaves no slots for penalties, so every needed sticker keeps an empty slot. %>
+      <% halved = required < card.sticker_goal + card.negative_count %>
+      <% empty_slots = halved ? required - earned : required - all_stickers.length %>
+      <% empty_slots.times do %>
         <li class="empty">⭐</li>
       <% end %>
     </ul>
