@@ -154,13 +154,14 @@ None beyond `## Decisions`.
 
 ## Integration points
 
-`child/dashboard/_card.html.erb` and `parent/children/_sticker_progress.html.erb` read `required_stickers` and `progress_total_label`; no edit. `only_complete_cards_can_be_rewarded`, `mark_completion_time` and `create_new_card_if_just_completed` call `completed?`; no edit.
+`parent/children/_sticker_progress.html.erb` reads `required_stickers`; no edit. `child/dashboard/_card.html.erb` draws one empty slot per needed sticker on a halved card, because penalties no longer fit inside the halved requirement; edited in review round 1. `only_complete_cards_can_be_rewarded`, `mark_completion_time` and `create_new_card_if_just_completed` call `completed?`; no edit.
 
 ## Files that change
 
 - `app/models/child_profile.rb` — add `birthday?` and private `birthday_in`.
 - `app/models/sticker_card.rb` — change `required_stickers`, `progress_total_label`; add two private helpers.
-- `test/models/child_profile_test.rb`, `test/models/sticker_card_test.rb`, one integration test.
+- `app/views/child/dashboard/_card.html.erb` — empty slots on a halved card.
+- `test/models/child_profile_test.rb`, `test/models/sticker_card_test.rb`, one integration test that renders the child dashboard.
 
 ## Order of work
 
