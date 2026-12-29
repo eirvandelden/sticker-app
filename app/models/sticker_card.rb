@@ -94,10 +94,11 @@ class StickerCard < ApplicationRecord
   # @rbs (Integer negatives, ?on: Date) -> Integer
   def requirement_over(negatives, on: Date.current)
     today = requirement_on(on, negatives)
-    return today if completed_at.nil?
+    stamp = completed_at
+    return today if stamp.nil?
 
-    stamped = requirement_on(completed_at.to_date, negatives)
-    stamped < today && !penalty_after_stamp_day? ? stamped : today
+    stamped = requirement_on(stamp.to_date, negatives)
+    stamped < today && !penalty_after?(stamp.to_date) ? stamped : today
   end
 
   # Returns the requirement on a day: the goal plus penalties, halved on the child's birthday.
@@ -107,10 +108,10 @@ class StickerCard < ApplicationRecord
     child_profile.birthday?(on: day) ? [ 1, total / 2 ].max : total
   end
 
-  # Tells whether a penalty was added after the day the card was stamped complete.
-  # @rbs () -> bool
-  def penalty_after_stamp_day?
-    stickers.negative.exists?([ "created_at >= ?", completed_at.to_date.next_day.beginning_of_day ])
+  # Tells whether a penalty was added after the given day.
+  # @rbs (Date day) -> bool
+  def penalty_after?(day)
+    stickers.negative.exists?([ "created_at >= ?", day.next_day.beginning_of_day ])
   end
 
   # Stamps the time at which the card first became complete.

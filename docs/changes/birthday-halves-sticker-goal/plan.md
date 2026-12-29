@@ -97,8 +97,8 @@ classDiagram
 def birthday?(on: Date.current)
 
 # private
-# @rbs (Integer year) -> Date
-def birthday_in(year)
+# @rbs (Date born, Integer year) -> Date
+def birthday_in(born, year)
 ```
 
 `StickerCard`: owns what a card needs to be complete. No new public method.

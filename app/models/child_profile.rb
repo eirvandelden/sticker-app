@@ -13,9 +13,10 @@ class ChildProfile < ApplicationRecord
   # Tells whether the date is the child's birthday; a 29 Feb birthday falls on 28 Feb in non-leap years.
   # @rbs (?on: Date) -> bool
   def birthday?(on: Date.current)
-    return false if birthdate.nil? || on.year <= birthdate.year
+    born = birthdate
+    return false if born.nil? || on.year <= born.year
 
-    on == birthday_in(on.year)
+    on == birthday_in(born, on.year)
   end
 
   # Returns the newest sticker card, creating one if none exists.
@@ -127,9 +128,9 @@ class ChildProfile < ApplicationRecord
   end
 
   # Returns the birthday in a year, using 28 Feb when 29 Feb does not exist.
-  # @rbs (Integer year) -> Date
-  def birthday_in(year)
-    day = Date.valid_date?(year, birthdate.month, birthdate.day) ? birthdate.day : 28
-    birthdate.change(year: year, day: day)
+  # @rbs (Date born, Integer year) -> Date
+  def birthday_in(born, year)
+    day = Date.valid_date?(year, born.month, born.day) ? born.day : 28
+    born.change(year: year, day: day)
   end
 end
