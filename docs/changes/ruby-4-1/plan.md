@@ -44,7 +44,7 @@ Etienne approves or declines edits to Dockerfiles and workflows for this campaig
 - Lint commands: `bin/rubocop`, `bin/erb_lint --lint-all --allow-no-files`, `npx @herb-tools/herb-lint`, `steep check` and `bundle exec ruby ./bin/check_i18n_normalized`.
 - Security commands: `bin/brakeman`, `bin/importmap audit` and Bundler Audit.
 - CI workflows: `.github/workflows/ci.yml` calls the shared `eirvandelden/appkit` `rails-ci.yml` and adds the `i18n`, `erb-lint` and `steep` jobs. These jobs use `spinel-coop/setup-rv` with `ruby-version: current`, so they follow `.ruby-version`. `dependabot-automerge.yml` names no Ruby version.
-- Files to edit: `.ruby-version` and the `Dockerfile` `RUBY_VERSION` (both plain `4.1.0`). Check `Gemfile.lock` after `bi`.
+- Files to edit: `.ruby-version` and the `Dockerfile` `RUBY_VERSION` (both plain `4.1.0`), plus `README.md` line 23, which names Ruby 4.0.3. Check `Gemfile.lock` after `bi`.
 
 ## Critique
 
