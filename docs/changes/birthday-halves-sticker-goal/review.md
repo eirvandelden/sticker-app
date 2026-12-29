@@ -43,3 +43,11 @@ Checks run: `bin/rails test` 407 runs, 0 failures; `bin/rubocop app test`, `bin/
 Round 4 is closed. The only new code commit is the `nokogiri` 1.19.7 → 1.20.0 bump. Bugs: it changes `Gemfile.lock` only, keeps every platform entry with a checksum, and the suite passes on it. Security: `bundler-audit` now reports no vulnerabilities. Compliance: `## Constraints` and `## Files that change` record the bump as Etienne's exception; every acceptance criterion and every `## Proof` test still maps to a test in the diff; no existing test was weakened, skipped or deleted. Design: no new public method; no Law of Demeter chain; no N+1; the glossary lists no `Avoid:` word.
 
 No findings.
+
+## Round 6 — 2026-12-29T15:43Z — cfdd9a5
+
+Checks run: `bin/rails test` 407 runs, 0 failures; `bin/rubocop app test` and `bin/brakeman`, both clean; `steep check` (system `steep`, existing untracked `sig/`), no type error. No `REVIEW.md` or `REVIEW.local.md` exists at the repository root, so the passes follow the reviewer defaults, as in the earlier rounds.
+
+Round 5 is closed. The only new code commit narrows nilable dates for Steep. Bugs: `birthday?` reads `birthdate` once into `born` and passes it to `birthday_in`; `requirement_over` reads `completed_at` once into `stamp`, and `penalty_after?(stamp.to_date)` builds the same `created_at >=` boundary as the old `penalty_after_stamp_day?`, so behaviour is unchanged and every birthday and stamp-day test still passes. Security: the `exists?` query still binds its value. Compliance: `### Signatures` records the new `birthday_in(born, year)` signature; every acceptance criterion and every `## Proof` test still maps to a test in the diff; no existing test was weakened, skipped or deleted. Design: both renamed helpers stay private with inline RBS; no Law of Demeter chain; no N+1; the glossary lists no `Avoid:` word.
+
+No findings.
